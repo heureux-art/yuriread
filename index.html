@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>百合动漫站 · YuriRead</title>
+<style>
+  :root{
+    --cream:#F8FBFF; --blush:#E0F2FE; --sakura:#60A5FA; --iris:#818CF8;
+    --ink:#334155; --muted:#64748B; --line:#DBEAFE;
+    --shadow:0 6px 20px -8px rgba(96,165,250,.45);
+    --radius:16px;
+  }
+  *{box-sizing:border-box} html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;font-size:14px}
+  a{color:inherit;text-decoration:none} img{max-width:100%;display:block} button{font-family:inherit;cursor:pointer} input,select,textarea{font-family:inherit}
+  header{position:sticky;top:0;z-index:50;background:rgba(248,251,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav-wrap{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px}
+  .logo .mark{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--sakura),var(--iris));color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px}
+  .nav-links{display:flex;gap:4px;flex-wrap:wrap}
+  .nav-links a{padding:6px 12px;border-radius:999px;font-size:13px;color:var(--ink)}
+  .nav-links a:hover{background:var(--blush)}
+  .nav-spacer{flex:1}
+  .nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{border:none;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+  .btn-primary{background:var(--sakura);color:#fff}
+  .btn-primary:hover{background:#3B82F6}
+  .btn-secondary{background:var(--iris);color:#fff}
+  .btn-secondary:hover{background:#6366F1}
+  .btn-outline{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  .btn-outline:hover{background:var(--blush)}
+  .btn-ghost{background:transparent;color:var(--muted)}
+  .btn-ghost:hover{background:var(--blush);color:var(--ink)}
+  .btn-danger{background:#F43F5E;color:#fff}
+  .btn-danger:hover{background:#E11D48}
+  .btn-sm{padding:5px 12px;font-size:12px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  main{max-width:1120px;margin:0 auto;padding:24px 16px 60px;min-height:60vh}
+  .page{display:none} .page.active{display:block}
+  h1{font-size:22px;font-weight:800;margin:0 0 16px} h2{font-size:17px;font-weight:800;margin:0 0 12px}
+  .muted{color:var(--muted)} .small{font-size:12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .grid{display:grid;gap:16px}
+  .grid-4{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  @media(max-width:640px){.grid-4{grid-template-columns:repeat(2,1fr)}.nav-links{display:none}}
+  .content-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:.2s;cursor:pointer}
+  .content-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px -10px rgba(96,165,250,.6)}
+  .content-card .cover{aspect-ratio:3/4;background:var(--blush);position:relative;overflow:hidden}
+  .content-card .cover img{width:100%;height:100%;object-fit:cover}
+  .content-card .badge-rating{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+  .content-card .info{padding:10px}
+  .content-card .title{font-size:13px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .content-card .meta{font-size:11px;color:var(--muted);margin-top:6px}
+  .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .tag{background:var(--blush);color:#1E40AF;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600}
+  .badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700}
+  .badge-all{background:#D1FAE5;color:#047857}
+  .badge-15{background:#FEF3C7;color:#B45309}
+  .badge-18{background:#FFE4E6;color:#BE123C}
+  .badge-pending{background:#FEF3C7;color:#B45309}
+  .badge-approved{background:#D1FAE5;color:#047857}
+  .badge-rejected{background:#FFE4E6;color:#BE123C}
+  .hero{border-radius:24px;padding:28px 24px;background:linear-gradient(135deg,#E0F2FE,#fff 45%,#EEF2FF);margin-bottom:24px}
+  .hero h1{font-size:24px;line-height:1.3;max-width:640px}
+  .hero p{color:var(--muted);max-width:640px;margin:10px 0 0}
+  .hero form{display:flex;gap:8px;flex-wrap:wrap;max-width:560px;margin-top:20px}
+  .hero input{flex:1;min-width:180px;height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;outline:none}
+  .hero input:focus{border-color:var(--sakura);box-shadow:0 0 0 3px rgba(96,165,250,.25)}
+  .hero-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+  .hero-tags a{background:rgba(255,255,255,.8);padding:4px 12px;border-radius:999px;font-size:12px;box-shadow:inset 0 0 0 1px var(--line)}
+  .hero-tags a:hover{background:#fff}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .filters input,.filters select{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:13px;outline:none}
+  .filters input{flex:1;min-width:160px}
+  .filters input:focus,.filters select:focus{border-color:var(--sakura)}
+  .tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+  .tag-row a,.tag-row button{padding:4px 12px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .tag-row .active{background:var(--sakura);color:#fff;border-color:var(--sakura)}
+  .pagination{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+  .pagination button{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--ink)}
+  .pagination button.active{background:var(--sakura);color:#fff;border-color:var(--sakura)}
+  .pagination button:hover:not(.active):not(:disabled){background:var(--blush)}
+  .detail-grid{display:grid;gap:24px;grid-template-columns:240px 1fr}
+  @media(max-width:640px){.detail-grid{grid-template-columns:1fr}}
+  .detail-cover{border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);background:#fff}
+  .detail-cover img{width:100%;aspect-ratio:3/4;object-fit:cover}
+  .detail-info h1{margin-bottom:8px}
+  .detail-info .desc{white-space:pre-wrap;margin:16px 0;color:rgba(51,65,85,.85)}
+  .detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+  .episode-list{list-style:none;padding:0;margin:0}
+  .episode-list li{border-bottom:1px solid #EFF6FF}
+  .episode-list li:last-child{border-bottom:none}
+  .episode-list a{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:12px;font-weight:500}
+  .episode-list a:hover{color:#2563EB}
+  .player-box{background:#000;border-radius:var(--radius);overflow:hidden;aspect-ratio:16/9}
+  .player-box video{width:100%;height:100%;display:block}
+  .reader-box{max-width:760px;margin:0 auto;background:#fff;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .reader-box img{width:100%}
+  .reader-controls{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:16px}
+  .form-group{margin-bottom:16px}
+  .form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-size:13px;outline:none;background:#fff}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--sakura);box-shadow:0 0 0 3px rgba(96,165,250,.25)}
+  .form-group textarea{min-height:96px;resize:vertical}
+  .form-group input[type="file"]{padding:8px 10px}
+  .form-narrow{max-width:440px;margin:0 auto}
+  .form-error{color:#E11D48;font-size:13px;margin:8px 0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tabs button{padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--ink);font-weight:600}
+  .tabs button.active{background:var(--sakura);color:#fff;border-color:var(--sakura)}
+  .row-item{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;border:1px solid #EFF6FF;border-radius:12px;margin-bottom:8px}
+  .row-item .title{font-weight:600}
+  .row-item .ml-auto{margin-left:auto}
+  .notice-box{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;border-radius:var(--radius);padding:14px 16px;font-size:13px;margin-bottom:16px}
+  .notice-box ul{margin:6px 0 0;padding-left:20px}
+  .info-box{background:#E0F2FE;color:#075985;border:1px solid #BAE6FD;border-radius:var(--radius);padding:14px 16px;font-size:13px;margin-bottom:16px}
+  .warn-box{background:#FFE4E6;color:#9F1239;border:1px solid #FECDD3;border-radius:var(--radius);padding:14px 16px;font-size:13px;margin-bottom:16px}
+  .external-card{display:flex;align-items:center;gap:12px;padding:16px;border-radius:var(--radius);border:1px dashed var(--line);background:#fff;transition:.2s}
+  .external-card:hover{box-shadow:var(--shadow)}
+  .external-card .icon{width:40px;height:40px;border-radius:50%;background:var(--blush);display:grid;place-items:center;font-size:18px;flex-shrink:0}
+  .external-card .name{font-weight:700;font-size:14px}
+  .external-card .url{font-size:11px;color:var(--muted);word-break:break-all}
+  .episode-row{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+  .episode-row .ep-title,.episode-row .mch-title,.episode-row .nch-title{flex:1;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+  .episode-row label{display:block;font-size:12px;margin-bottom:4px;font-weight:600}
+  .pan-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:#DBEAFE;color:#1D4ED8;font-size:11px;font-weight:700}
+  .comment-item{border-bottom:1px solid #EFF6FF;padding:12px 0}
+  .comment-item:last-child{border-bottom:none}
+  .comment-meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .forum-post{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}
+  .forum-post .post-title{font-weight:700;font-size:14px;margin-bottom:4px}
+  .forum-post .post-meta{font-size:11px;color:var(--muted);margin-bottom:8px}
+  .forum-post .post-body{font-size:13px;white-space:pre-wrap}
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 24px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:9999}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{border-top:1px solid var(--line);background:rgba(255,255,255,.6);margin-top:40px}
+  .footer-wrap{max-width:1120px;margin:0 auto;padding:32px 16px;display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));font-size:13px;color:var(--muted)}
+  .footer-wrap h3{color:var(--ink);font-size:14px;margin:0 0 8px}
+  .footer-wrap ul{list-style:none;padding:0;margin:0}
+  .footer-wrap ul li{margin-bottom:4px}
+  .footer-wrap a:hover{color:#2563EB}
+  .footer-bottom{max-width:1120px;margin:0 auto;padding:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <a class="logo" href="#/"><span class="mark">YR</span><span>百合动漫站</span></a>
+    <nav class="nav-links">
+      <a href="#/anime">番剧</a><a href="#/manga">漫画</a><a href="#/game">游戏</a>
+      <a href="#/drama">影视剧</a><a href="#/novel">轻小说</a><a href="#/voice">音声</a>
+      <a href="#/forum">论坛</a><a href="#/search">搜索</a>
+    </nav>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions" id="navActions"></div>
+  </div>
+</header>
+
+<main>
+  <section id="page-home" class="page active">
+    <div class="hero">
+      <div class="small" style="color:#3B82F6;font-weight:700;letter-spacing:2px;text-transform:uppercase;">YuriRead · 百合动漫站</div>
+      <h1>百合动漫站</h1>
+      <p>站内一切来源网络如有侵删请联系删除使用者请勿将资源用于商用、传播、盈利等用途，自觉支持正版。</p>
+      <form onsubmit="event.preventDefault(); App.searchFromHome(this.q.value)">
+        <input name="q" placeholder="搜索番剧 / 漫画 / 游戏…" aria-label="搜索" />
+        <button class="btn btn-primary" type="submit">搜索</button>
+      </form>
+      <div class="hero-tags" id="homeTags"></div>
+    </div>
+    <div id="homeAnnouncements"></div>
+    <div id="homeAnime"></div>
+    <div id="homeManga"></div>
+    <div id="homeGame"></div>
+    <div class="notice-box" style="margin-top:32px">
+      <strong>上传须知</strong>
+      <div>仅可上传您拥有合法权利的内容。禁止上传盗版、侵权、露骨色情或违法内容。所有上传内容默认为 <span class="badge badge-pending">待审核</span> 状态，通过管理员审核后才会公开。</div>
+    </div>
+  </section>
+
+  <section id="page-anime" class="page"><h1>番剧</h1><div id="animeFilters"></div><div id="animeGrid" class="grid grid-4"></div><div id="animePagination" class="pagination"></div></section>
+  <section id="page-anime-detail" class="page"><div id="animeDetail"></div></section>
+  <section id="page-anime-watch" class="page"><div id="animeWatch"></div></section>
+
+  <section id="page-manga" class="page"><h1>漫画</h1><div id="mangaFilters"></div><div id="mangaGrid" class="grid grid-4"></div><div id="mangaPagination" class="pagination"></div></section>
+  <section id="page-manga-detail" class="page"><div id="mangaDetail"></div></section>
+  <section id="page-manga-read" class="page"><div id="mangaRead"></div></section>
+
+  <section id="page-game" class="page">
+    <h1>游戏</h1>
+    <h2 style="margin-bottom:12px;font-size:15px">外部游戏站点</h2>
+    <div class="grid grid-3" style="margin-bottom:24px">
+      <a class="external-card" href="https://yuripond.com/" target="_blank" rel="noopener noreferrer nofollow"><div class="icon">🎮</div><div><div class="name">游戏资讯站 ↗</div><div class="url">https://yuripond.com/</div></div></a>
+      <a class="external-card" href="https://www.cd-yurigame.com/" target="_blank" rel="noopener noreferrer nofollow"><div class="icon">📦</div><div><div class="name">游戏资源站 ↗</div><div class="url">https://www.cd-yurigame.com/</div></div></a>
+    </div>
+    <div id="gameFilters"></div><div id="gameGrid" class="grid grid-4"></div><div id="gamePagination" class="pagination"></div>
+  </section>
+  <section id="page-game-detail" class="page"><div id="gameDetail"></div></section>
+  <section id="page-game-play" class="page"><div id="gamePlay"></div></section>
+
+  <section id="page-drama" class="page"><h1>影视剧</h1><div id="dramaFilters"></div><div id="dramaGrid" class="grid grid-4"></div><div id="dramaPagination" class="pagination"></div></section>
+  <section id="page-drama-detail" class="page"><div id="dramaDetail"></div></section>
+  <section id="page-drama-watch" class="page"><div id="dramaWatch"></div></section>
+
+  <section id="page-novel" class="page"><h1>轻小说</h1><div id="novelFilters"></div><div id="novelGrid" class="grid grid-4"></div><div id="novelPagination" class="pagination"></div></section>
+  <section id="page-novel-detail" class="page"><div id="novelDetail"></div></section>
+  <section id="page-novel-read" class="page"><div id="novelRead"></div></section>
+
+  <section id="page-voice" class="page">
+    <h1>音声</h1>
+    <h2 style="margin-bottom:12px;font-size:15px">外部音声站点</h2>
+    <div class="grid grid-3" style="margin-bottom:24px">
+      <a class="external-card" href="https://yuri.website/zyq/zyqys/" target="_blank" rel="noopener noreferrer nofollow"><div class="icon">🎧</div><div><div class="name">音声资源站 ↗</div><div class="url">https://yuri.website/zyq/zyqys/</div></div></a>
+    </div>
+    <div id="voiceFilters"></div><div id="voiceGrid" class="grid grid-4"></div><div id="voicePagination" class="pagination"></div>
+  </section>
+
+  <section id="page-forum" class="page"><h1>论坛</h1><div id="forumGate"></div><div id="forumContent"></div></section>
+
+  <section id="page-login" class="page">
+    <div class="form-narrow">
+      <h1>登录</h1>
+      <form id="loginForm" class="card">
+        <div class="form-group"><label>邮箱</label><input name="email" type="email" required autocomplete="email" /></div>
+        <div class="form-group"><label>密码</label><input name="password" type="password" required autocomplete="current-password" /></div>
+        <div id="loginError" class="form-error"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">登录</button>
+      </form>
+      <p class="small" style="margin-top:16px;display:flex;justify-content:space-between;">
+        <a href="#/register" style="color:#2563EB">还没有账号？去注册</a><a href="#/forgot" class="muted">忘记密码？</a>
+      </p>
+    </div>
+  </section>
+
+  <section id="page-register" class="page">
+    <div class="form-narrow">
+      <h1>注册</h1>
+      <form id="registerForm" class="card">
+        <div class="form-group"><label>昵称</label><input name="name" required maxlength="50" /></div>
+        <div class="form-group"><label>邮箱</label><input name="email" type="email" required autocomplete="email" /></div>
+        <div class="form-group"><label>密码（至少 8 位）</label><input name="password" type="password" required minlength="8" autocomplete="new-password" /></div>
+        <div id="registerError" class="form-error"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">注册</button>
+      </form>
+      <p class="small" style="margin-top:16px"><a href="#/login" style="color:#2563EB">已有账号？去登录</a></p>
+    </div>
+  </section>
+
+  <section id="page-forgot" class="page">
+    <div class="form-narrow"><h1>找回密码</h1><div class="card"><p>当前示例项目未接入邮件服务，暂不支持自助找回密码。</p><p class="muted">请联系站点管理员重置密码。</p></div></div>
+  </section>
+
+  <section id="page-me" class="page"><h1>个人中心</h1><div id="meContent"></div></section>
+
+  <section id="page-upload" class="page">
+    <div class="form-narrow" style="max-width:720px">
+      <h1>上传内容</h1>
+      <div class="notice-box"><strong>重要提示</strong><ul><li>您必须保证对所上传内容拥有合法权利。</li><li>禁止上传露骨色情内容。</li><li>所有上传内容默认进入<strong>待审核</strong>状态。</li></ul></div>
+      <form id="uploadForm" class="card">
+        <div class="form-group"><label>内容分区</label><select name="section" id="uploadSection"><option value="ANIME">番剧</option><option value="MANGA">漫画</option><option value="GAME">游戏</option><option value="DRAMA">影视剧</option><option value="NOVEL">轻小说</option></select></div>
+        <div class="form-group"><label>标题</label><input name="title" required maxlength="120" /></div>
+        <div class="form-group"><label>简介</label><textarea name="description" maxlength="5000"></textarea></div>
+        <div class="form-group"><label>标签（逗号或空格分隔，最多 10 个）</label><input name="tags" placeholder="校园, 日常, 治愈" /></div>
+        <div class="form-group"><label>内容分级</label><select name="rating"><option value="ALL">全年龄</option><option value="AGE15">15+</option><option value="AGE18">18+</option></select></div>
+        <div class="form-group"><label>封面图上传（jpg/png/webp）</label><input type="file" name="coverFile" id="uploadCover" accept="image/jpeg,image/png,image/webp" /><div id="coverPreview"></div></div>
+
+        <div id="uploadAnimeFields">
+          <div class="form-group"><label>本地上传剧集（可自由添加）</label><div id="episodesList"></div><button type="button" class="btn btn-outline btn-sm" onclick="App.addEpisode()">+ 添加一集</button></div>
+          <div class="form-group" style="border-top:1px dashed var(--line);padding-top:16px;margin-top:8px">
+            <label>网盘视频（可选，审核通过后支持在线分集播放）</label>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">填入网盘分享链接与提取码。网盘内多个视频将按文件名顺序自动分集。</div>
+            <input type="text" name="panLink" id="uploadPanLink" placeholder="https://pan.quark.cn/s/xxxx 或 https://pan.baidu.com/s/xxxx 等" style="margin-bottom:8px" />
+            <input type="text" name="panPwd" id="uploadPanPwd" placeholder="提取码 / 访问码（无则留空）" />
+          </div>
+        </div>
+        <div id="uploadMangaFields" style="display:none"><div class="form-group"><label>漫画话数（可自由添加）</label><div id="mangaChaptersList"></div><button type="button" class="btn btn-outline btn-sm" onclick="App.addMangaChapter()">+ 添加一话</button></div></div>
+        <div id="uploadGameFields" style="display:none">
+          <div class="form-group"><label>演示视频上传（可选）</label><input type="file" id="uploadTrailer" accept="video/*" /></div>
+          <div class="form-group"><label>HTML5 游戏 zip 上传（可选）</label><input type="file" id="uploadZip" accept=".zip" /></div>
+          <div class="form-group"><label>游戏外链（可选）</label><input name="gameUrl" /></div>
+        </div>
+        <div id="uploadNovelFields" style="display:none"><div class="form-group"><label>轻小说话数（可自由添加）</label><div id="novelChaptersList"></div><button type="button" class="btn btn-outline btn-sm" onclick="App.addNovelChapter()">+ 添加一话</button></div></div>
+
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-bottom:16px"><input type="checkbox" id="uploadAgree" style="margin-top:4px" /><span>我确认对所上传内容拥有合法权利，且内容不含盗版、侵权、露骨色情或违法信息。</span></label>
+        <div id="uploadError" class="form-error"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">提交审核</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="page-admin" class="page"><h1>管理后台</h1><div id="adminContent"></div></section>
+
+  <section id="page-search" class="page">
+    <h1>聚合搜索</h1>
+    <div class="filters"><input id="searchInput" placeholder="输入关键词…" /><button class="btn btn-primary" onclick="App.doSearch()">搜索</button></div>
+    <div id="searchResults"></div>
+  </section>
+
+  <section id="page-legal-copyright" class="page"><div class="form-narrow" style="max-width:720px"><h1>版权声明</h1><div class="card"><p>本站（百合动漫站）是一个内容平台框架示例。站内展示的内容来源网络，如有侵删请联系删除。</p><p>使用者请勿将资源用于商用、传播、盈利等用途，自觉支持正版。</p><p>上传者须保证对内容拥有合法权利，所有上传内容经管理员审核后方可公开。</p></div></div></section>
+  <section id="page-legal-rating" class="page"><div class="form-narrow" style="max-width:720px"><h1>内容分级说明</h1><div class="card"><p><strong>全年龄（ALL）</strong>：适合所有年龄段。</p><p><strong>15+（AGE15）</strong>：建议 15 岁以上观看。</p><p><strong>18+（AGE18）</strong>：需登录并确认年龄，平台<strong>不提供任何露骨色情内容</strong>。</p></div></div></section>
+  <section id="page-report" class="page"><div class="form-narrow" style="max-width:640px"><h1>举报入口</h1><div class="card"><p>请在任意详情页点击「⚑ 举报」按钮提交。管理员会在后台统一处理。</p></div></div></section>
+</main>
+
+<footer>
+  <div class="footer-wrap">
+    <div><h3>百合动漫站</h3><p>站内一切来源网络如有侵删请联系删除。使用者请勿将资源用于商用、传播、盈利等用途，自觉支持正版。</p></div>
+    <div><h3>合规信息</h3><ul><li><a href="#/legal-copyright">版权声明</a></li><li><a href="#/legal-rating">内容分级说明</a></li><li><a href="#/report">举报入口</a></li></ul></div>
+    <div><h3>上传须知</h3><p>上传者须保证对所上传内容拥有合法权利。所有上传内容默认进入待审核状态。</p></div>
+  </div>
+  <div class="footer-bottom">© <span id="year"></span> 百合动漫站 · 示例项目，不提供任何盗版或露骨内容。</div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+// =====================================================================
+// 百合动漫站 · 第 10 轮整合版
+// 白蓝主题 / 移除首页站长推荐轮播 / 多端点网盘解析 / 测试含填空+主观题 / 评论需测试
+// =====================================================================
+
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const now = () => new Date().toISOString();
+const fmtDate = (d) => { const dt = typeof d === "string" ? new Date(d) : d; return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`; };
+const toast = (msg) => { const el = $("#toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2200); };
+
+const placeholder = (text, w, h, c1, c2) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#${c1}"/><stop offset="100%" stop-color="#${c2}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/><circle cx="${w*0.8}" cy="${h*0.2}" r="${Math.min(w,h)*0.18}" fill="#fff" opacity=".18"/><circle cx="${w*0.2}" cy="${h*0.82}" r="${Math.min(w,h)*0.22}" fill="#fff" opacity=".14"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="${Math.max(18, Math.min(w,h)/9)}" font-weight="600" fill="#fff">${esc(text)}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+};
+const hash = (str) => btoa(unescape(encodeURIComponent(str + "::yuriread")));
+const fileToDataURL = (file) => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file); });
+
+const SAMPLE_VIDEO = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4";
+
+// ============ 网盘解析端点（多端点依次尝试）============
+const PAN_RESOLVER_ENDPOINTS = [
+  "https://lz.qaiu.top/json/parser?url={url}&pwd={pwd}",
+  "https://lz0.qaiu.top/json/parser?url={url}&pwd={pwd}",
+  "https://189.qaiu.top/json/parser?url={url}&pwd={pwd}",
+];
+
+const RATING_LABELS = { ALL:"全年龄", AGE15:"15+", AGE18:"18+" };
+const RATING_CLASSES = { ALL:"badge-all", AGE15:"badge-15", AGE18:"badge-18" };
+const STATUS_LABELS = { PENDING:"待审核", APPROVED:"已通过", REJECTED:"已驳回" };
+const STATUS_CLASSES = { PENDING:"badge-pending", APPROVED:"badge-approved", REJECTED:"badge-rejected" };
+const STATION_TAG = "站长推荐❤️‍🔥";
+const ANIME_ERA_TAGS = ["2000年前","2001～2005","2006～2010","2011～2015","2016～2020","2021～2025","2026年后"];
+
+function getSource(type) { return ({ anime: db.animes, manga: db.mangas, game: db.games, drama: db.dramas, novel: db.novels, voice: db.voices })[type] || []; }
+function buildTagArray(type, tagSet) { const tags = [STATION_TAG]; if (type === "anime") for (const t of ANIME_ERA_TAGS) if (!tags.includes(t)) tags.push(t); for (const t of tagSet) if (!tags.includes(t)) tags.push(t); return tags; }
+
+// ---------- 数据层 ----------
+const DB_KEY = "yuriread_db_v8";
+const defaultDB = () => ({ users: [], animes: [], mangas: [], games: [], dramas: [], novels: [], voices: [], favorites: [], histories: [], reports: [], announcements: [], uploads: [], sessionUserId: null, comments: [], forumPosts: [], forumTests: [], forumTestSubmissions: [], userTestPassed: {} });
+let db = null;
+function loadDB() { try { const raw = localStorage.getItem(DB_KEY); if (raw) { db = JSON.parse(raw); for (const k of Object.keys(defaultDB())) if (!(k in db)) db[k] = defaultDB()[k]; } else { db = defaultDB(); seed(); saveDB(); } } catch (e) { console.error("加载数据失败", e); db = defaultDB(); seed(); saveDB(); } }
+function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); return true; } catch (e) { console.error("保存失败", e); return false; } }
+
+function seed() {
+  const adminId = uid(), demoId = uid();
+  db.users.push(
+    { id: adminId, name: "站务管理员", email: "admin@yuriread.test", passwordHash: hash("Admin12345"), role: "ADMIN", createdAt: now() },
+    { id: demoId, name: "示例用户", email: "demo@yuriread.test", passwordHash: hash("Demo12345"), role: "USER", createdAt: now() },
+  );
+  db.announcements.push(
+    { id: uid(), title: "平台上线公告", body: "百合动漫站正式上线，欢迎投稿与交流。", createdAt: now() },
+    { id: uid(), title: "上传规范提示", body: "上传者须保证对所上传内容拥有合法权利。所有上传内容默认为待审核状态。", createdAt: now() },
+  );
+  db.forumTests.push({
+    id: uid(),
+    title: "论坛发帖与评论资格测试",
+    questions: [
+      { type: "choice", q: "本站是否允许上传盗版资源？", options: ["允许", "不允许"], answer: 1 },
+      { type: "fill", q: "上传内容后是否需要管理员审核？（填：需要/不需要）", answer: "需要" },
+      { type: "subjective", q: "请简述你对尊重版权的理解（管理员审核）" },
+    ],
+    createdAt: now(),
+  });
+}
+
+// ---------- 数据辅助 ----------
+const getUser = (id) => db.users.find(u => u.id === id);
+const getCurrentUser = () => db.sessionUserId ? getUser(db.sessionUserId) : null;
+const getAnime = (id) => db.animes.find(a => a.id === id);
+const getManga = (id) => db.mangas.find(m => m.id === id);
+const getGame = (id) => db.games.find(g => g.id === id);
+const getDrama = (id) => db.dramas.find(d => d.id === id);
+const getNovel = (id) => db.novels.find(n => n.id === id);
+
+const isFavorite = (type, id) => { const u = getCurrentUser(); return u && db.favorites.some(f => f.userId === u.id && f.targetType === type && f.targetId === id); };
+const toggleFavorite = (type, id) => { const u = getCurrentUser(); if (!u) { toast("请先登录"); location.hash = "#/login"; return false; } const idx = db.favorites.findIndex(f => f.userId === u.id && f.targetType === type && f.targetId === id); if (idx >= 0) { db.favorites.splice(idx, 1); toast("已取消收藏"); } else { db.favorites.push({ id: uid(), userId: u.id, targetType: type, targetId: id, createdAt: now() }); toast("已收藏"); } saveDB(); return true; };
+const recordHistory = (type, id, progress=0) => { const u = getCurrentUser(); if (!u) return; const ex = db.histories.find(h => h.userId === u.id && h.targetType === type && h.targetId === id); if (ex) { ex.progress = progress; ex.updatedAt = now(); } else db.histories.push({ id: uid(), userId: u.id, targetType: type, targetId: id, progress, updatedAt: now() }); saveDB(); };
+const submitReport = (type, id, reason, detail) => { const u = getCurrentUser(); db.reports.push({ id: uid(), userId: u?.id ?? null, targetType: type, targetId: id, reason, detail, status: "PENDING", createdAt: now() }); saveDB(); toast("举报已提交"); };
+
+const App = {};
+
+// ---------- 导航 ----------
+function renderNav() { const u = getCurrentUser(); const el = $("#navActions"); if (!u) { el.innerHTML = `<a href="#/login" class="btn btn-ghost btn-sm">登录</a><a href="#/register" class="btn btn-primary btn-sm">注册</a>`; return; } el.innerHTML = `<a href="#/upload" class="btn btn-outline btn-sm">投稿</a>${u.role === "ADMIN" ? `<a href="#/admin" class="btn btn-outline btn-sm" style="color:#4F46E5">后台</a>` : ""}<a href="#/me" class="btn btn-ghost btn-sm">${esc(u.name)}</a><button class="btn btn-ghost btn-sm" onclick="App.logout()">退出</button>`; }
+App.logout = () => { db.sessionUserId = null; saveDB(); renderNav(); toast("已退出登录"); location.hash = "#/"; };
+
+// ---------- 首页（已移除站长推荐轮播/随机推荐）----------
+function renderHome() {
+  const allTags = new Set(); for (const a of db.animes) if (a.reviewStatus === "APPROVED") a.tags.forEach(t => allTags.add(t));
+  $("#homeTags").innerHTML = Array.from(allTags).slice(0, 12).map(t => `<a href="#/search" onclick="App.searchFromHome('${esc(t)}'); return false;">#${esc(t)}</a>`).join("");
+  $("#homeAnnouncements").innerHTML = `<h2>站内公告</h2><div class="grid grid-3">${db.announcements.map(a => `<div class="card"><div style="font-weight:700">${esc(a.title)}</div><div class="muted small" style="margin-top:4px">${esc(a.body)}</div></div>`).join("")}</div>`;
+  const recentAnimes = db.animes.filter(a => a.reviewStatus === "APPROVED").slice(0, 4);
+  $("#homeAnime").innerHTML = `<h2 style="margin-top:28px">推荐番剧 <a href="#/anime" class="small" style="color:#2563EB;float:right;font-weight:400">查看全部 →</a></h2><div class="grid grid-4">${recentAnimes.length ? recentAnimes.map(a => cardHTML(a, "anime")).join("") : `<div class="card muted" style="grid-column:1/-1;text-align:center">暂无内容，欢迎投稿。</div>`}</div>`;
+  const recentMangas = db.mangas.filter(m => m.reviewStatus === "APPROVED").slice(0, 4);
+  $("#homeManga").innerHTML = `<h2 style="margin-top:28px">最新漫画 <a href="#/manga" class="small" style="color:#2563EB;float:right;font-weight:400">查看全部 →</a></h2><div class="grid grid-4">${recentMangas.length ? recentMangas.map(m => cardHTML(m, "manga")).join("") : `<div class="card muted" style="grid-column:1/-1;text-align:center">暂无内容，欢迎投稿。</div>`}</div>`;
+  const recentGames = db.games.filter(g => g.reviewStatus === "APPROVED").slice(0, 4);
+  $("#homeGame").innerHTML = `<h2 style="margin-top:28px">热门游戏 <a href="#/game" class="small" style="color:#2563EB;float:right;font-weight:400">查看全部 →</a></h2><div class="grid grid-4">${recentGames.length ? recentGames.map(g => cardHTML(g, "game")).join("") : `<div class="card muted" style="grid-column:1/-1;text-align:center">暂无内容，欢迎投稿。</div>`}</div>`;
+}
+App.searchFromHome = (q) => { location.hash = `#/search?q=${encodeURIComponent(q.trim())}`; };
+
+// ---------- 卡片 ----------
+function cardHTML(item, type) {
+  const href = type === "anime" ? `#/anime/${item.id}` : type === "drama" ? `#/drama/${item.id}` : type === "manga" ? `#/manga/${item.id}` : type === "game" ? `#/game/${item.id}` : type === "novel" ? `#/novel/${item.id}` : "#/";
+  const meta = (type === "anime" || type === "drama") ? `${item.episodes?.length || 0} 集 · ${fmtDate(item.createdAt)}` : type === "manga" ? `${item.chapters?.length || 0} 话 · ${fmtDate(item.createdAt)}` : type === "game" ? `游玩 ${item.views || 0} 次` : type === "novel" ? `${item.chapters?.length || 0} 话 · ${fmtDate(item.createdAt)}` : fmtDate(item.createdAt);
+  return `<a class="content-card" href="${href}"><div class="cover"><img src="${esc(item.coverUrl)}" alt="${esc(item.title)}" loading="lazy" /><span class="badge-rating badge ${RATING_CLASSES[item.rating] || ""}">${RATING_LABELS[item.rating] || item.rating}</span></div><div class="info"><div class="title">${esc(item.title)}</div><div class="tags">${(item.tags || []).slice(0,3).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div><div class="meta">${meta}</div></div></a>`;
+}
+
+// ---------- 列表页 ----------
+function renderListPage(type) {
+  const hashParts = location.hash.split("?"); const qs = new URLSearchParams(hashParts[1] || "");
+  const q = (qs.get("q") || "").trim(), tag = (qs.get("tag") || "").trim(), rating = (qs.get("rating") || "").trim(), sort = (qs.get("sort") || "").trim();
+  const page = Math.max(1, parseInt(qs.get("page") || "1") || 1); const pageSize = 8;
+  const source = getSource(type); let items = source.filter(x => x.reviewStatus === "APPROVED");
+  if (q) { const ql = q.toLowerCase(); items = items.filter(x => (x.title || "").toLowerCase().includes(ql) || (x.description || "").toLowerCase().includes(ql)); }
+  if (tag) items = items.filter(x => (x.tags || []).includes(tag)); if (rating) items = items.filter(x => x.rating === rating);
+  if (sort === "title") items = [...items].sort((a,b) => (a.title || "").localeCompare(b.title || "")); else if (sort === "popular") items = [...items].sort((a,b) => (b.views||0) - (a.views||0)); else if (sort === "oldest") items = [...items].sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt)); else items = [...items].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const tagSet = new Set(); source.filter(x => x.reviewStatus === "APPROVED").forEach(x => (x.tags || []).forEach(t => tagSet.add(t)));
+  const tagArr = buildTagArray(type, tagSet); const total = items.length, totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const start = (page - 1) * pageSize, pageItems = items.slice(start, start + pageSize);
+  const filtersEl = document.getElementById(`${type}Filters`);
+  if (filtersEl) filtersEl.innerHTML = `<form class="filters" onsubmit="event.preventDefault(); App.submitFilters('${type}', this)"><input name="q" value="${esc(q)}" placeholder="搜索标题或简介…" /><select name="rating"><option value="">全部分级</option><option value="ALL" ${rating==="ALL"?"selected":""}>全年龄</option><option value="AGE15" ${rating==="AGE15"?"selected":""}>15+</option><option value="AGE18" ${rating==="AGE18"?"selected":""}>18+</option></select><select name="sort"><option value="" ${!sort?"selected":""}>最新更新</option><option value="popular" ${sort==="popular"?"selected":""}>最热门</option><option value="title" ${sort==="title"?"selected":""}>标题排序</option><option value="oldest" ${sort==="oldest"?"selected":""}>最早发布</option></select>${tag ? `<input type="hidden" name="tag" value="${esc(tag)}">` : ""}<button class="btn btn-primary btn-sm" type="submit">筛选</button></form><div class="tag-row"><span class="muted small">标签：</span><button class="${!tag?'active':''}" onclick="App.setFilter('${type}','tag','')">全部</button>${tagArr.map(t => `<button class="${tag===t?'active':''}" onclick="App.setFilter('${type}','tag','${esc(t)}')">${esc(t)}</button>`).join("")}</div>`;
+  const gridEl = document.getElementById(`${type}Grid`);
+  if (gridEl) gridEl.innerHTML = pageItems.length === 0 ? `<div class="card muted" style="grid-column:1/-1;text-align:center">暂时没有找到符合条件的内容。</div>` : pageItems.map(item => cardHTML(item, type)).join("");
+  const pagEl = document.getElementById(`${type}Pagination`);
+  if (pagEl) pagEl.innerHTML = renderPagination(page, totalPages, (p) => App.setFilter(type, "page", p));
+}
+App.submitFilters = (type, form) => { const fd = new FormData(form); const p = new URLSearchParams(); ["q","rating","sort","tag"].forEach(k => { const v = (fd.get(k) || "").toString().trim(); if (v) p.set(k, v); }); location.hash = `#/${type}?${p.toString()}`; };
+App.setFilter = (type, key, value) => { const parts = location.hash.split("?"); const p = new URLSearchParams(parts[1] || ""); if (value === "" || value == null) p.delete(key); else p.set(key, String(value)); if (key !== "page") p.delete("page"); location.hash = `#/${type}?${p.toString()}`; };
+function renderPagination(page, totalPages, onPage) { if (totalPages <= 1) return ""; const pages = []; for (let i = 1; i <= totalPages; i++) { if (i === 1 || i === totalPages || Math.abs(i - page) <= 1) pages.push(i); else if (pages[pages.length-1] !== "...") pages.push("..."); } return `<button ${page<=1?"disabled":""} onclick="(${onPage.toString()})(${page-1})">上一页</button>${pages.map(p => p === "..." ? `<span class="muted" style="padding:6px">…</span>` : `<button class="${p===page?'active':''}" onclick="(${onPage.toString()})(${p})">${p}</button>`).join("")}<button ${page>=totalPages?"disabled":""} onclick="(${onPage.toString()})(${page+1})">下一页</button>`; }
+
+// ---------- 番剧 / 影视剧 详情与播放 ----------
+function renderMediaDetail(id, type = "ANIME") {
+  const source = type === "ANIME" ? db.animes : db.dramas;
+  const targetId = type === "ANIME" ? "animeDetail" : "dramaDetail";
+  const a = source.find(x => x.id === id);
+  const container = $(`#${targetId}`);
+  if (!a) { container.innerHTML = `<div class="card">内容不存在</div>`; return; }
+  const u = getCurrentUser();
+  if (a.reviewStatus !== "APPROVED" && !(u && (u.id === a.uploaderId || u.role === "ADMIN"))) { container.innerHTML = `<div class="card">内容未公开</div>`; return; }
+  const fav = isFavorite(type, a.id);
+  const base = type === "ANIME" ? "anime" : "drama";
+  const hasPan = Boolean(a.panLink);
+  const hasEpisodes = a.episodes && a.episodes.length > 0;
+  const playHref = hasEpisodes ? `#/${base}/${a.id}/watch?ep=${a.episodes[0].episodeNo}` : (hasPan ? `#/${base}/${a.id}/watch?pan=1` : null);
+
+  container.innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-cover"><img src="${esc(a.coverUrl)}" alt="${esc(a.title)}" /></div>
+      <div class="detail-info">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><h1 style="margin:0">${esc(a.title)}</h1><span class="badge ${RATING_CLASSES[a.rating]}">${RATING_LABELS[a.rating]}</span><span class="badge ${STATUS_CLASSES[a.reviewStatus]}">${STATUS_LABELS[a.reviewStatus]}</span>${hasPan ? `<span class="pan-pill">☁ 网盘</span>` : ""}</div>
+        <div class="tags" style="margin-top:10px">${(a.tags || []).map(t => `<a class="tag" href="#/${base}?tag=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div>
+        <div class="desc">${esc(a.description)}</div>
+        <div class="detail-actions">
+          <button class="btn ${fav?'btn-secondary':'btn-outline'}" onclick="App.toggleFavAndRefresh('${type}','${a.id}')">${fav?'★ 已收藏':'☆ 收藏'}</button>
+          ${playHref ? `<a class="btn btn-primary" href="${playHref}">开始观看</a>` : ""}
+          <button class="btn btn-ghost" onclick="App.openReport('${type}','${a.id}')">⚑ 举报</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:24px"><h2>剧集列表（共 ${(a.episodes || []).length} 集）</h2>
+      ${hasEpisodes ? `<ol class="episode-list">${a.episodes.map(ep => `<li><a href="#/${base}/${a.id}/watch?ep=${ep.episodeNo}"><span>EP${String(ep.episodeNo).padStart(2,"0")} · ${esc(ep.title)}</span></a></li>`).join("")}</ol>` : `<p class="muted">暂无本地上传剧集。${hasPan ? "该番剧使用网盘分享，点击“开始观看”进入网盘播放页。" : ""}</p>`}
+    </div>
+    <div id="commentSection" data-target-type="${type}" data-target-id="${a.id}" style="margin-top:24px"></div>
+    <div id="reportDialog"></div>`;
+  renderComments(type, a.id);
+}
+
+async function renderMediaWatch(id, ep, type = "ANIME") {
+  const source = type === "ANIME" ? db.animes : db.dramas;
+  const targetId = type === "ANIME" ? "animeWatch" : "dramaWatch";
+  const a = source.find(x => x.id === id);
+  const container = $(`#${targetId}`);
+  if (!a) { container.innerHTML = `<div class="card">内容不存在</div>`; return; }
+  const u = getCurrentUser();
+  if (a.reviewStatus !== "APPROVED" && !(u && (u.id === a.uploaderId || u.role === "ADMIN"))) { container.innerHTML = `<div class="card">内容未公开</div>`; return; }
+
+  const base = type === "ANIME" ? "anime" : "drama";
+  const urlParams = new URLSearchParams((location.hash.split("?")[1]) || "");
+  const forceLocal = urlParams.get("local") === "1";
+  const usePan = Boolean(a.panLink) && !forceLocal;
+
+  if (usePan) { await renderPanPlayer(a, container, base, type); return; }
+
+  const hasLocal = a.episodes && a.episodes.length > 0;
+  if (!hasLocal) { container.innerHTML = `<div class="card">暂无本地剧集。${a.panLink ? `<a href="#/${base}/${a.id}/watch?pan=1">尝试网盘播放</a>` : ""}</div>`; return; }
+  const current = a.episodes.find(e => e.episodeNo === ep) || a.episodes[0];
+  const idx = a.episodes.indexOf(current), prev = a.episodes[idx-1], next = a.episodes[idx+1];
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><h1 style="margin:0">${esc(a.title)} · EP${String(current.episodeNo).padStart(2,"0")}</h1><span class="muted">${esc(current.title)}</span></div>
+    <div class="player-box"><video id="mediaVideo" src="${esc(current.videoUrl)}" controls playsinline preload="metadata" referrerpolicy="no-referrer"></video></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
+      ${prev ? `<a class="btn btn-outline btn-sm" href="#/${base}/${a.id}/watch?ep=${prev.episodeNo}&local=1">← 上一集</a>` : ""}${next ? `<a class="btn btn-primary btn-sm" href="#/${base}/${a.id}/watch?ep=${next.episodeNo}&local=1">下一集 →</a>` : ""}
+      ${a.panLink ? `<a class="btn btn-outline btn-sm" href="#/${base}/${a.id}/watch?pan=1">☁ 网盘播放</a>` : ""}
+    </div>
+    <div class="card" style="margin-top:16px"><h2>选集</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${a.episodes.map(e => `<a href="#/${base}/${a.id}/watch?ep=${e.episodeNo}&local=1" class="btn btn-sm ${e.id===current.id?'btn-primary':'btn-outline'}">EP${String(e.episodeNo).padStart(2,"0")}</a>`).join("")}</div></div>`;
+  recordHistory(type, a.id, 0);
+  const v = $("#mediaVideo"); if (v) { let lastSave = 0; v.addEventListener("timeupdate", () => { if (!v.duration) return; const t = Date.now(); if (t - lastSave < 10000) return; lastSave = t; recordHistory(type, a.id, Math.min(1, Math.max(0, v.currentTime / v.duration))); }); }
+}
+
+// ============ 网盘解析（多端点依次尝试）============
+async function tryResolvePan(panLink, panPwd) {
+  const errors = [];
+  for (const tpl of PAN_RESOLVER_ENDPOINTS) {
+    try {
+      const endpoint = tpl.replace("{url}", encodeURIComponent(panLink)).replace("{pwd}", encodeURIComponent(panPwd || ""));
+      const res = await fetch(endpoint, { headers: { "Accept": "application/json" } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      let files = [];
+      if (data.files) files = data.files;
+      else if (data.data?.files) files = data.data.files;
+      else if (data.list) files = data.list;
+      else if (data.data?.list) files = data.data.list;
+      if (files.length === 0) {
+        const direct = data.directLink || data.data?.directLink || data.url || data.data?.url;
+        if (direct) files = [{ name: data.fileName || data.data?.fileName || "视频.mp4", url: direct }];
+      }
+      if (files.length === 0 && Array.isArray(data.data)) files = data.data;
+      if (!Array.isArray(files) || files.length === 0) throw new Error("解析结果为空");
+
+      const videos = files
+        .map(f => ({ name: f.name || f.fileName || "未命名视频", url: f.url || f.directLink || f.downloadUrl || f.dlink || "" }))
+        .filter(f => f.url)
+        .sort((a, b) => a.name.localeCompare(b.name, "zh-CN", { numeric: true, sensitivity: "base" }));
+      if (videos.length === 0) throw new Error("未找到视频文件");
+      return { ok: true, videos, endpoint: tpl };
+    } catch (e) {
+      errors.push(`${tpl.split("?")[0]} → ${e.message}`);
+    }
+  }
+  return { ok: false, errors };
+}
+
+async function renderPanPlayer(anime, container, base, type) {
+  container.innerHTML = `<div class="card" style="text-align:center"><p class="muted">正在尝试解析网盘链接（多端点）…</p></div>`;
+  const result = await tryResolvePan(anime.panLink, anime.panPwd);
+  if (result.ok) {
+    const videos = result.videos;
+    const currentIdx = 0, current = videos[currentIdx];
+    container.innerHTML = `
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><h1 style="margin:0">${esc(anime.title)} · 网盘播放</h1><a class="small" style="color:#2563EB" href="#/${base}/${anime.id}">← 返回详情</a></div>
+      <div class="player-box"><video id="panVideo" src="${esc(current.url)}" controls playsinline preload="metadata" referrerpolicy="no-referrer"></video></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
+        <button class="btn btn-outline btn-sm" id="panPrev" onclick="App.panPrev()" disabled>← 上一集</button>
+        <button class="btn btn-primary btn-sm" id="panNext" onclick="App.panNext()" ${videos.length <= 1 ? "disabled" : ""}>下一集 →</button>
+        ${anime.episodes && anime.episodes.length > 0 ? `<a class="btn btn-outline btn-sm" href="#/${base}/${anime.id}/watch?ep=${anime.episodes[0].episodeNo}&local=1">改用本地播放</a>` : ""}
+      </div>
+      <div class="card" style="margin-top:16px"><h2>网盘分集（共 ${videos.length} 集）</h2><div style="display:flex;gap:6px;flex-wrap:wrap" id="panEpisodeList">${videos.map((v, i) => `<button class="btn btn-sm ${i === currentIdx ? 'btn-primary' : 'btn-outline'}" onclick="App.panPlay(${i})">EP${String(i+1).padStart(2,"0")}</button>`).join("")}</div>${anime.panPwd ? `<div class="small muted" style="margin-top:8px">提取码：${esc(anime.panPwd)}</div>` : ""}</div>`;
+    anime.panFiles = videos; anime.panResolved = true; saveDB();
+    window._panVideos = videos; window._panCurrent = currentIdx;
+    toast(`网盘解析成功，共 ${videos.length} 集`);
+    return;
+  }
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><h1 style="margin:0">${esc(anime.title)} · 网盘播放</h1><a class="small" style="color:#2563EB" href="#/${base}/${anime.id}">← 返回详情</a></div>
+    <div class="warn-box"><strong>网盘解析失败</strong><div style="margin-top:6px">已尝试所有解析端点，均未能获取直链。您可以手动打开网盘页面观看。</div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary" href="${esc(anime.panLink)}" target="_blank" rel="noopener noreferrer nofollow">打开网盘分享页 ↗</a>${anime.panPwd ? `<span class="pan-pill">提取码：${esc(anime.panPwd)}</span>` : ""}</div><details class="small muted" style="margin-top:8px"><summary>查看解析错误详情</summary><pre style="white-space:pre-wrap">${esc(result.errors.join("\n"))}</pre></details></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="App.retryPan('${anime.id}','${base}','${type}')">重试解析</button>${anime.episodes && anime.episodes.length > 0 ? `<a class="btn btn-outline" href="#/${base}/${anime.id}/watch?ep=${anime.episodes[0].episodeNo}&local=1">改用本地播放</a>` : ""}</div>`;
+}
+App.panPlay = (idx) => { const videos = window._panVideos; if (!videos || !videos[idx]) return; window._panCurrent = idx; const v = $("#panVideo"); if (v) { v.src = videos[idx].url; v.load(); v.play().catch(() => {}); } $$("#panEpisodeList button").forEach((b, i) => { b.className = `btn btn-sm ${i === idx ? 'btn-primary' : 'btn-outline'}`; }); $("#panPrev").disabled = idx === 0; $("#panNext").disabled = idx === videos.length - 1; };
+App.panPrev = () => { if (window._panCurrent > 0) App.panPlay(window._panCurrent - 1); };
+App.panNext = () => { if (window._panVideos && window._panCurrent < window._panVideos.length - 1) App.panPlay(window._panCurrent + 1); };
+App.retryPan = async (id, base, type) => { const a = type === "ANIME" ? getAnime(id) : getDrama(id); const container = $(type === "ANIME" ? "#animeWatch" : "#dramaWatch"); if (a && container) await renderPanPlayer(a, container, base, type); };
+
+// ---------- 漫画 / 轻小说 / 游戏（保持结构，含评论）----------
+function renderMangaDetail(id) { const m = getManga(id); const container = $("#mangaDetail"); if (!m) { container.innerHTML = `<div class="card">内容不存在</div>`; return; } const u = getCurrentUser(); if (m.reviewStatus !== "APPROVED" && !(u && (u.id === m.uploaderId || u.role === "ADMIN"))) { container.innerHTML = `<div class="card">内容未公开</div>`; return; } const fav = isFavorite("MANGA", m.id), firstChapter = m.chapters[0]; container.innerHTML = `<div class="detail-grid"><div class="detail-cover"><img src="${esc(m.coverUrl)}" alt="${esc(m.title)}" /></div><div class="detail-info"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><h1 style="margin:0">${esc(m.title)}</h1><span class="badge ${RATING_CLASSES[m.rating]}">${RATING_LABELS[m.rating]}</span><span class="badge ${STATUS_CLASSES[m.reviewStatus]}">${STATUS_LABELS[m.reviewStatus]}</span></div><div class="tags" style="margin-top:10px">${(m.tags || []).map(t => `<a class="tag" href="#/manga?tag=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div><div class="desc">${esc(m.description)}</div><div class="detail-actions"><button class="btn ${fav?'btn-secondary':'btn-outline'}" onclick="App.toggleFavAndRefresh('MANGA','${m.id}')">${fav?'★ 已收藏':'☆ 收藏'}</button>${firstChapter ? `<a class="btn btn-primary" href="#/manga/${m.id}/read/${firstChapter.id}">开始阅读</a>` : ""}<button class="btn btn-ghost" onclick="App.openReport('MANGA','${m.id}')">⚑ 举报</button></div></div></div><div class="card" style="margin-top:24px"><h2>章节列表（共 ${m.chapters.length} 话）</h2>${m.chapters.length === 0 ? `<p class="muted">暂无章节。</p>` : `<ol class="episode-list">${m.chapters.map(c => `<li><a href="#/manga/${m.id}/read/${c.id}"><span>第 ${c.chapterNo} 话 · ${esc(c.title)}</span><span class="muted small">${c.pages.length} 页</span></a></li>`).join("")}</ol>`}</div><div id="commentSection" data-target-type="MANGA" data-target-id="${m.id}" style="margin-top:24px"></div><div id="reportDialog"></div>`; renderComments("MANGA", m.id); }
+let readerState = null;
+function renderMangaRead(id, chapterId) { const m = getManga(id); const container = $("#mangaRead"); if (!m) { container.innerHTML = `<div class="card">内容不存在</div>`; return; } const u = getCurrentUser(); if (m.reviewStatus !== "APPROVED" && !(u && (u.id === m.uploaderId || u.role === "ADMIN"))) { container.innerHTML = `<div class="card">内容未公开</div>`; return; } const idx = m.chapters.findIndex(c => c.id === chapterId); if (idx < 0) { container.innerHTML = `<div class="card">章节不存在</div>`; return; } const chapter = m.chapters[idx], prev = m.chapters[idx-1], next = m.chapters[idx+1]; const epubUrl = chapter.epubUrl || m.epubUrl || null; readerState = { mangaId: m.id, chapterId: chapter.id, pages: chapter.pages, index: 0 }; const pagesBlock = chapter.pages.length === 0 ? `<div class="card" style="text-align:center;padding:24px"><p class="muted">该话暂无图片页面。</p></div>` : `<div class="reader-box"><img id="readerImg" src="${esc(chapter.pages[0].imageUrl)}" alt="第 1 页" /></div><div class="reader-controls"><button class="btn btn-outline btn-sm" id="readerPrev" onclick="App.readerPrev()">← 上一页</button><span class="muted small" id="readerPageInfo">1 / ${chapter.pages.length}</span><button class="btn btn-primary btn-sm" id="readerNext" onclick="App.readerNext()">下一页 →</button></div><details class="card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">展开全部页面（懒加载）</summary><div style="display:flex;flex-direction:column;gap:16px;margin-top:12px">${chapter.pages.map(p => `<img src="${esc(p.imageUrl)}" alt="第 ${p.pageNo} 页" loading="lazy" style="width:100%;border-radius:12px" />`).join("")}</div></details>`; container.innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div><h1 style="margin:0">${esc(m.title)}</h1><div class="muted small">第 ${chapter.chapterNo} 话 · ${esc(chapter.title)}</div></div><a class="small" style="color:#2563EB" href="#/manga/${m.id}">← 返回详情</a></div>${pagesBlock}${epubUrl ? `<div class="card" style="margin-top:16px;text-align:center"><h2>EPUB 附件</h2><a class="btn btn-outline" href="${esc(epubUrl)}" download="${esc(m.title)}-${esc(chapter.title)}.epub">下载 EPUB</a></div>` : ""}<div style="display:flex;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px" class="card">${prev ? `<a href="#/manga/${m.id}/read/${prev.id}" style="color:#2563EB">← 上一话</a>` : `<span class="muted">已是第一话</span>`}${next ? `<a href="#/manga/${m.id}/read/${next.id}" style="color:#2563EB">下一话 →</a>` : `<span class="muted">已是最后一话</span>`}</div>`; if (chapter.pages.length > 0) recordHistory("MANGA", m.id, 1 / chapter.pages.length); else recordHistory("MANGA", m.id, 1); }
+App.readerPrev = () => { if (!readerState) return; readerState.index = Math.max(0, readerState.index - 1); updateReader(); };
+App.readerNext = () => { if (!readerState) return; readerState.index = Math.min(readerState.pages.length - 1, readerState.index + 1); updateReader(); };
+function updateReader() { if (!readerState) return; const p = readerState.pages[readerState.index]; $("#readerImg").src = p.imageUrl; $("#readerImg").alt = `第 ${p.pageNo} 页`; $("#readerPageInfo").textContent = `${readerState.index + 1} / ${readerState.pages.length}`; $("#readerPrev").disabled = readerState.index === 0; $("#readerNext").disabled = readerState.index === readerState.pages.length - 1; recordHistory("MANGA", readerState.mangaId, (readerState.index + 1) / readerState.pages.length); }
+document.addEventListener("keydown", (e) => { if ($("#page-manga-read").classList.contains("active")) { if (e.key === "ArrowRight") App.readerNext(); if (e.key === "ArrowLeft") App.readerPrev(); } });
+
+function renderNovelDetail(id) { const n = getNovel(id); const container = $("#novelDetail"); if (!n) { container.innerHTML = `<div class="card">内容不存在</div>`; return; } const u = getCurrentUser(); if (n.reviewStatus !== "APPROVED" && !(u && (u.id === n.uploaderId || u.role === "ADMIN"))) { container.innerHTML = `<div class="card">内容未公开</div>`; return; } const fav = isFavorite("NOVEL", n.id); const chapters = n.chapters || []; const firstHref = chapters[0] ? `#/novel/${n.id}/read/${chapters[0].id}` : null; container.innerHTML = `<div class="detail-grid"><div class="detail-cover"><img src="${esc(n.coverUrl)}" alt="${esc(n.title)}" /></div><div class="detail-info"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><h1 style="margin:0">${esc(n.title)}</h1><span class="badge ${RATING_CLASSES[n.rating]}">${RATING_LABELS[n.rating]}</span><span class="badge ${STATUS_CLASSES[n.reviewStatus]}">${STATUS_LABELS[n.reviewStatus]}</span></div><div class="tags" style="margin-top:10px">${(n.tags || []).map(t => `<a class="tag" href="#/novel?tag=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div><div class="desc">${esc(n.description)}</div><div class="detail-actions"><button class="btn ${fav?'btn-secondary':'btn-outline'}" onclick="App.toggleFavAndRefresh('NOVEL','${n.id}')">${fav?'★ 已收藏':'☆ 收藏'}</button>${firstHref ? `<a class="btn btn-primary" href="${firstHref}">开始阅读</a>` : ""}<button class="btn btn-ghost" onclick="App.openReport('NOVEL','${n.id}')">⚑ 举报</button></div></div></div><div class="card" style="margin-top:24px"><h2>章节列表（共 ${chapters.length} 话）</h2>${chapters.length === 0 ? `<p class="muted">暂无章节。</p>` : `<ol class="episode-list">${chapters.map(c => `<li><a href="#/novel/${n.id}/read/${c.id}"><span>第 ${c.chapterNo} 话 · ${esc(c.title)}</span></a></li>`).join("")}</ol>`}</div><div id="commentSection" data-target-type="NOVEL" data-target-id="${n.id}" style="margin-top:24px"></div><div id="reportDialog"></div>`; renderComments("NOVEL", n.id); }
+function renderNovelRead(id, chapterId) { const n = getNovel(id); const container = $("#novelRead"); if (!n) { container.innerHTML = `<div class="card">内容不存在</div>`; return; } const u = getCurrentUser(); if (n.reviewStatus !== "APPROVED" && !(u && (u.id === n.uploaderId || u.role === "ADMIN"))) { container.innerHTML = `<div class="card">内容未公开</div>`; return; } const chapters = n.chapters || []; if (chapters.length === 0) { container.innerHTML = `<div class="card">暂无内容。</div>`; return; } const idx = chapterId ? chapters.findIndex(c => c.id === chapterId) : 0; const chapter = chapters[idx < 0 ? 0 : idx]; const prev = chapters[(idx < 0 ? 0 : idx) - 1], next = chapters[(idx < 0 ? 0 : idx) + 1]; recordHistory("NOVEL", n.id, 1); container.innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div><h1 style="margin:0">${esc(n.title)}</h1><div class="muted small">第 ${chapter.chapterNo} 话 · ${esc(chapter.title)}</div></div><a class="small" style="color:#2563EB" href="#/novel/${n.id}">← 返回详情</a></div>${chapter.content ? `<div class="card" style="max-width:760px;margin:0 auto;line-height:2;white-space:pre-wrap">${esc(chapter.content)}</div>` : `<div class="card muted" style="text-align:center;max-width:760px;margin:0 auto">本话暂无文本内容</div>`}${chapter.fileUrl ? `<div class="card" style="max-width:760px;margin:16px auto;text-align:center"><p class="muted">附件：</p><a class="btn btn-outline" href="${esc(chapter.fileUrl)}" download="${esc(chapter.fileName || 'attachment')}">下载 ${esc(chapter.fileName || '附件')}</a></div>` : ""}<div style="display:flex;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px;max-width:760px;margin-left:auto;margin-right:auto" class="card">${prev ? `<a href="#/novel/${n.id}/read/${prev.id}" style="color:#2563EB">← 上一话</a>` : `<span class="muted">已是第一话</span>`}${next ? `<a href="#/novel/${n.id}/read/${next.id}" style="color:#2563EB">下一话 →</a>` : `<span class="muted">已是最后一话</span>`}</div>`; }
+
+function renderGameDetail(id) { const g = getGame(id); const container = $("#gameDetail"); if (!g) { container.innerHTML = `<div class="card">内容不存在</div>`; return; } const u = getCurrentUser(); if (g.reviewStatus !== "APPROVED" && !(u && (u.id === g.uploaderId || u.role === "ADMIN"))) { container.innerHTML = `<div class="card">内容未公开</div>`; return; } const fav = isFavorite("GAME", g.id); container.innerHTML = `<div class="detail-grid"><div class="detail-cover"><img src="${esc(g.coverUrl)}" alt="${esc(g.title)}" /></div><div class="detail-info"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><h1 style="margin:0">${esc(g.title)}</h1><span class="badge ${RATING_CLASSES[g.rating]}">${RATING_LABELS[g.rating]}</span><span class="badge ${STATUS_CLASSES[g.reviewStatus]}">${STATUS_LABELS[g.reviewStatus]}</span></div><div class="tags" style="margin-top:10px">${(g.tags || []).map(t => `<a class="tag" href="#/game?tag=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div><div class="desc">${esc(g.description)}</div><div class="detail-actions"><button class="btn ${fav?'btn-secondary':'btn-outline'}" onclick="App.toggleFavAndRefresh('GAME','${g.id}')">${fav?'★ 已收藏':'☆ 收藏'}</button><a class="btn btn-primary" href="#/game/${g.id}/play">启动游戏</a><button class="btn btn-ghost" onclick="App.openReport('GAME','${g.id}')">⚑ 举报</button></div></div></div>${g.trailerUrl ? `<div class="card" style="margin-top:24px"><h2>演示视频</h2><div class="player-box"><video src="${esc(g.trailerUrl)}" controls playsinline preload="metadata"></video></div></div>` : ""}<div id="commentSection" data-target-type="GAME" data-target-id="${g.id}" style="margin-top:24px"></div><div id="reportDialog"></div>`; renderComments("GAME", g.id); }
+function renderGamePlay(id) { const g = getGame(id); const container = $("#gamePlay"); if (!g) { container.innerHTML = `<div class="card">内容不存在</div>`; return; } const u = getCurrentUser(); if (g.reviewStatus !== "APPROVED" && !(u && (u.id === g.uploaderId || u.role === "ADMIN"))) { container.innerHTML = `<div class="card">内容未公开</div>`; return; } const iframeSrc = g.html5ZipUrl || g.gameUrl || null; const isExternal = !g.html5ZipUrl && Boolean(g.gameUrl); let body = ""; if (!iframeSrc) body = `<div class="card" style="text-align:center;color:var(--muted)">该游戏暂无可运行入口。</div>`; else if (isExternal) body = `<div class="warn-box"><strong>即将跳转到外部站点</strong><a class="btn btn-primary" style="margin-top:12px" href="${esc(g.gameUrl)}" target="_blank" rel="noopener noreferrer nofollow">继续访问 ↗</a></div>`; else body = `<div class="player-box" style="background:#fff;border:1px solid var(--line)"><iframe src="${esc(iframeSrc)}" title="${esc(g.title)}" sandbox="allow-scripts allow-pointer-lock allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" style="width:100%;height:100%;border:0"></iframe></div>`; container.innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><h1 style="margin:0">${esc(g.title)}</h1><a class="small" style="color:#2563EB" href="#/game/${g.id}">← 返回详情</a></div>${body}`; }
+
+// ============ 评论系统（需登录 + 通过测试）============
+function hasPassedTest(u) {
+  return Boolean(u && db.userTestPassed && db.userTestPassed[u.id]);
+}
+function hasPendingSubmission(u) {
+  return Boolean(u && (db.forumTestSubmissions || []).some(s => s.userId === u.id && s.status === "PENDING"));
+}
+function renderComments(targetType, targetId) {
+  const container = $("#commentSection"); if (!container) return;
+  const u = getCurrentUser();
+  const comments = (db.comments || []).filter(c => c.targetType === targetType && c.targetId === targetId).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  let formHTML = "";
+  if (!u) {
+    formHTML = `<div class="info-box small">请先 <a href="#/login" style="color:#2563EB">登录</a> 后发表评论。</div>`;
+  } else if (!hasPassedTest(u)) {
+    if (hasPendingSubmission(u)) {
+      formHTML = `<div class="info-box small">你的评论/发帖资格测试（主观题）正在等待管理员审核，通过后即可评论。</div>`;
+    } else {
+      formHTML = `<div class="info-box small">发表评论需先通过论坛测试。<a href="#/forum" style="color:#2563EB">前往论坛测试 →</a></div>`;
+    }
+  } else {
+    formHTML = `<div class="form-group"><textarea id="commentInput" placeholder="写下你的评论…" maxlength="500"></textarea></div><button class="btn btn-primary btn-sm" onclick="App.postComment('${targetType}','${targetId}')">发表评论</button>`;
+  }
+
+  container.innerHTML = `
+    <div class="card">
+      <h2>评论（${comments.length}）</h2>
+      ${formHTML}
+      <div style="margin-top:16px">
+        ${comments.length === 0 ? `<p class="muted small">还没有评论，来说两句吧。</p>` : comments.map(c => {
+          const author = getUser(c.userId);
+          return `<div class="comment-item"><div class="comment-meta"><span style="font-weight:600;color:var(--ink)">${esc(author?.name || "未知用户")}</span><span>${fmtDate(c.createdAt)}</span></div><div style="font-size:13px;white-space:pre-wrap">${esc(c.content)}</div></div>`;
+        }).join("")}
+      </div>
+    </div>`;
+}
+App.postComment = (targetType, targetId) => {
+  const u = getCurrentUser(); if (!u) { toast("请先登录"); return; }
+  if (!hasPassedTest(u)) { toast("请先通过论坛测试"); location.hash = "#/forum"; return; }
+  const input = $("#commentInput"); if (!input) return;
+  const content = input.value.trim(); if (!content) { toast("请输入评论内容"); return; }
+  db.comments.push({ id: uid(), userId: u.id, targetType, targetId, content, createdAt: now() });
+  saveDB(); input.value = ""; toast("评论已发表");
+  renderComments(targetType, targetId);
+};
+
+// ============ 论坛（登录 + 测试，含填空题/主观题）============
+function renderForum() {
+  const gate = $("#forumGate"); const content = $("#forumContent");
+  const u = getCurrentUser();
+  if (!u) {
+    gate.innerHTML = `<div class="info-box">论坛需要登录后才能访问。<a href="#/login" style="color:#2563EB">去登录</a> 或 <a href="#/register" style="color:#2563EB">注册</a>。</div>`;
+    content.innerHTML = ""; return;
+  }
+  const passed = hasPassedTest(u);
+  const pending = hasPendingSubmission(u);
+  const test = db.forumTests && db.forumTests[0];
+
+  if (!passed) {
+    if (pending) {
+      gate.innerHTML = `<div class="info-box">你的测试（主观题）已提交，正在等待管理员审核。通过后即可发帖和评论。</div>`;
+    } else if (test) {
+      const questionsHTML = test.questions.map((q, i) => {
+        if (q.type === "choice") {
+          return `<div style="margin-bottom:12px"><p style="font-weight:600;font-size:13px">${i+1}. ${esc(q.q)}</p>${q.options.map((opt, j) => `<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px"><input type="radio" name="qt${i}" value="${j}" /> ${esc(opt)}</label>`).join("")}</div>`;
+        }
+        if (q.type === "fill") {
+          return `<div style="margin-bottom:12px"><p style="font-weight:600;font-size:13px">${i+1}. ${esc(q.q)}</p><input id="fill_${i}" placeholder="请输入答案" style="width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px" /></div>`;
+        }
+        // subjective
+        return `<div style="margin-bottom:12px"><p style="font-weight:600;font-size:13px">${i+1}. ${esc(q.q)}</p><textarea id="subj_${i}" placeholder="请填写你的回答（管理员审核）" style="width:100%;min-height:80px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px"></textarea></div>`;
+      }).join("");
+      gate.innerHTML = `<div class="card" style="margin-bottom:16px"><h2>论坛发帖与评论资格测试</h2><p class="muted small">完成测试后即可发帖与评论。选择题/填空题自动判分，主观题由管理员审核。</p><div id="forumTestForm" style="margin-top:12px">${questionsHTML}<button class="btn btn-primary btn-sm" onclick="App.submitForumTest('${test.id}')">提交测试</button></div></div>`;
+    } else {
+      gate.innerHTML = `<div class="info-box">暂无测试题，请联系管理员。</div>`;
+    }
+    content.innerHTML = ""; return;
+  }
+
+  gate.innerHTML = `<div class="info-box small" style="display:flex;align-items:center;gap:8px">✅ 你已通过测试，可以发帖与评论。</div>`;
+  const posts = (db.forumPosts || []).slice().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+  content.innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <h2>发表新帖</h2>
+      <div class="form-group"><input id="forumTitle" placeholder="帖子标题" maxlength="120" /></div>
+      <div class="form-group"><textarea id="forumBody" placeholder="帖子内容…" maxlength="2000"></textarea></div>
+      <button class="btn btn-primary btn-sm" onclick="App.postForum()">发布</button>
+    </div>
+    <div id="forumPostList">
+      ${posts.length === 0 ? `<div class="card muted" style="text-align:center">还没有帖子，来发第一帖吧。</div>` : posts.map(p => {
+        const author = getUser(p.userId);
+        return `<div class="forum-post"><div class="post-title">${esc(p.title)}</div><div class="post-meta">${esc(author?.name || "未知")} · ${fmtDate(p.createdAt)}</div><div class="post-body">${esc(p.body)}</div></div>`;
+      }).join("")}
+    </div>`;
+}
+
+App.submitForumTest = (testId) => {
+  const u = getCurrentUser(); if (!u) return;
+  const test = db.forumTests.find(t => t.id === testId); if (!test) return;
+  let allAutoPassed = true;
+  let hasSubjective = false;
+  const answers = [];
+  test.questions.forEach((q, i) => {
+    if (q.type === "subjective") {
+      hasSubjective = true;
+      const val = (document.querySelector(`#subj_${i}`)?.value || "").trim();
+      answers.push({ index: i, type: "subjective", value: val });
+    } else if (q.type === "fill") {
+      const val = (document.querySelector(`#fill_${i}`)?.value || "").trim().toLowerCase();
+      const correct = (q.answer || "").toLowerCase();
+      const ok = val && (val.includes(correct) || correct.includes(val));
+      answers.push({ index: i, type: "fill", value: val, ok });
+      if (!ok) allAutoPassed = false;
+    } else {
+      const selected = document.querySelector(`input[name="qt${i}"]:checked`);
+      const ok = selected && Number(selected.value) === q.answer;
+      answers.push({ index: i, type: "choice", value: selected?.value, ok });
+      if (!ok) allAutoPassed = false;
+    }
+  });
+  if (!allAutoPassed) { toast("选择题或填空题有误，请检查后重新提交"); return; }
+  if (hasSubjective) {
+    db.forumTestSubmissions = db.forumTestSubmissions || [];
+    db.forumTestSubmissions.push({ id: uid(), userId: u.id, testId, answers, status: "PENDING", createdAt: now() });
+    saveDB(); toast("客观题已通过，主观题已提交管理员审核"); renderForum();
+  } else {
+    db.userTestPassed = db.userTestPassed || {};
+    db.userTestPassed[u.id] = true;
+    saveDB(); toast("测试全部通过！"); renderForum();
+  }
+};
+
+App.postForum = () => {
+  const u = getCurrentUser(); if (!u) { toast("请先登录"); return; }
+  if (!hasPassedTest(u)) { toast("请先通过论坛测试"); return; }
+  const title = ($("#forumTitle")?.value || "").trim();
+  const body = ($("#forumBody")?.value || "").trim();
+  if (!title || !body) { toast("请填写标题和内容"); return; }
+  db.forumPosts.push({ id: uid(), userId: u.id, title, body, createdAt: now() });
+  saveDB(); toast("帖子已发布"); renderForum();
+};
+
+// ---------- 登录/注册/个人中心/上传（结构保持不变）----------
+function renderLogin() { const form = $("#loginForm"); form.onsubmit = (e) => { e.preventDefault(); const fd = new FormData(form); const email = (fd.get("email") || "").toString().trim().toLowerCase(); const password = (fd.get("password") || "").toString(); const errEl = $("#loginError"); errEl.textContent = ""; const user = db.users.find(u => u.email.toLowerCase() === email); if (!user || user.passwordHash !== hash(password)) { errEl.textContent = "邮箱或密码错误"; return; } db.sessionUserId = user.id; saveDB(); renderNav(); toast("登录成功"); location.hash = "#/me"; }; }
+function renderRegister() { const form = $("#registerForm"); form.onsubmit = (e) => { e.preventDefault(); const fd = new FormData(form); const name = (fd.get("name") || "").toString().trim(); const email = (fd.get("email") || "").toString().trim().toLowerCase(); const password = (fd.get("password") || "").toString(); const errEl = $("#registerError"); errEl.textContent = ""; if (!name || !email || password.length < 8) { errEl.textContent = "请填写完整信息，密码至少 8 位"; return; } if (db.users.some(u => u.email.toLowerCase() === email)) { errEl.textContent = "该邮箱已被注册"; return; } db.users.push({ id: uid(), name, email, passwordHash: hash(password), role: "USER", createdAt: now() }); saveDB(); toast("注册成功，请登录"); location.hash = "#/login"; }; }
+function renderMe() { const u = getCurrentUser(); if (!u) { location.hash = "#/login"; return; } const myContent = [...db.animes.filter(a => a.uploaderId === u.id).map(a => ({ type:"ANIME", id:a.id, title:a.title, rating:a.rating, status:a.reviewStatus, createdAt:a.createdAt })), ...db.dramas.filter(d => d.uploaderId === u.id).map(d => ({ type:"DRAMA", id:d.id, title:d.title, rating:d.rating, status:d.reviewStatus, createdAt:d.createdAt })), ...db.mangas.filter(m => m.uploaderId === u.id).map(m => ({ type:"MANGA", id:m.id, title:m.title, rating:m.rating, status:m.reviewStatus, createdAt:m.createdAt })), ...db.games.filter(g => g.uploaderId === u.id).map(g => ({ type:"GAME", id:g.id, title:g.title, rating:g.rating, status:g.reviewStatus, createdAt:g.createdAt })), ...db.novels.filter(n => n.uploaderId === u.id).map(n => ({ type:"NOVEL", id:n.id, title:n.title, rating:n.rating, status:n.reviewStatus, createdAt:n.createdAt }))].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)); const favs = db.favorites.filter(f => f.userId === u.id); const linkOf = (type, id) => type === "ANIME" ? `#/anime/${id}` : type === "DRAMA" ? `#/drama/${id}` : type === "MANGA" ? `#/manga/${id}` : type === "GAME" ? `#/game/${id}` : type === "NOVEL" ? `#/novel/${id}` : "#/"; const titleOf = (type, id) => { if (type === "ANIME") return getAnime(id)?.title || id; if (type === "DRAMA") return getDrama(id)?.title || id; if (type === "MANGA") return getManga(id)?.title || id; if (type === "GAME") return getGame(id)?.title || id; if (type === "NOVEL") return getNovel(id)?.title || id; return id; }; $("#meContent").innerHTML = `<div class="card" style="margin-bottom:24px"><div class="muted small">昵称</div><div style="font-size:18px;font-weight:700">${esc(u.name)}</div><div class="muted small">${esc(u.email)}</div><div class="muted small">角色：${u.role === "ADMIN" ? "管理员" : "普通用户"}</div><div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/upload">上传内容</a>${u.role === "ADMIN" ? `<a class="btn btn-secondary btn-sm" href="#/admin">管理后台</a>` : ""}</div></div><h2>我的上传</h2>${myContent.length === 0 ? `<div class="card muted">还没有上传过内容。</div>` : myContent.map(c => `<div class="row-item"><a class="title" href="${linkOf(c.type, c.id)}" style="color:#2563EB">${esc(c.title)}</a><span class="badge ${RATING_CLASSES[c.rating]}">${RATING_LABELS[c.rating]}</span><span class="badge ${STATUS_CLASSES[c.status]}">${STATUS_LABELS[c.status]}</span><span class="muted small ml-auto">${fmtDate(c.createdAt)}</span></div>`).join("")}<h2 style="margin-top:24px">我的收藏</h2>${favs.length === 0 ? `<div class="card muted">还没有收藏。</div>` : `<div style="display:flex;gap:8px;flex-wrap:wrap">${favs.map(f => `<a class="btn btn-outline btn-sm" href="${linkOf(f.targetType, f.targetId)}">${esc(titleOf(f.targetType, f.targetId))}</a>`).join("")}</div>`}`; }
+
+// 上传相关（结构不变）
+let episodeCounter = 0, mangaChapterCounter = 0, novelChapterCounter = 0;
+App.addEpisode = () => { episodeCounter++; const id = episodeCounter; const count = $("#episodesList").querySelectorAll(".episode-row").length + 1; $("#episodesList").insertAdjacentHTML("beforeend", `<div class="episode-row" id="ep-${id}"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="text" class="ep-title" value="第 ${count} 话" /><button type="button" class="btn btn-danger btn-sm" onclick="App.removeEpisode(${id})">删除</button></div><div><label>视频文件（mp4/webm，可选）</label><input type="file" class="ep-video" accept="video/*" /></div></div>`); };
+App.removeEpisode = (id) => { const el = document.getElementById(`ep-${id}`); if (el) el.remove(); $$("#episodesList .episode-row").forEach((row, i) => { const inp = row.querySelector(".ep-title"); if (inp && /^第 \d+ 话$/.test(inp.value)) inp.value = `第 ${i + 1} 话`; }); };
+App.addMangaChapter = () => { mangaChapterCounter++; const id = mangaChapterCounter; const count = $("#mangaChaptersList").querySelectorAll(".episode-row").length + 1; $("#mangaChaptersList").insertAdjacentHTML("beforeend", `<div class="episode-row" id="mch-${id}"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="text" class="mch-title" value="第 ${count} 话" /><button type="button" class="btn btn-danger btn-sm" onclick="App.removeMangaChapter(${id})">删除</button></div><div style="margin-bottom:6px"><label>页面图片（jpg/png，可多选）</label><input type="file" class="mch-pages" accept="image/jpeg,image/png" multiple /></div><div><label>EPUB 文件（可选）</label><input type="file" class="mch-epub" accept=".epub" /></div></div>`); };
+App.removeMangaChapter = (id) => { const el = document.getElementById(`mch-${id}`); if (el) el.remove(); $$("#mangaChaptersList .episode-row").forEach((row, i) => { const inp = row.querySelector(".mch-title"); if (inp && /^第 \d+ 话$/.test(inp.value)) inp.value = `第 ${i + 1} 话`; }); };
+App.addNovelChapter = () => { novelChapterCounter++; const id = novelChapterCounter; const count = $("#novelChaptersList").querySelectorAll(".episode-row").length + 1; $("#novelChaptersList").insertAdjacentHTML("beforeend", `<div class="episode-row" id="nch-${id}"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="text" class="nch-title" value="第 ${count} 话" /><button type="button" class="btn btn-danger btn-sm" onclick="App.removeNovelChapter(${id})">删除</button></div><div style="margin-bottom:6px"><label>章节文本</label><textarea class="nch-content" placeholder="输入本话内容..."></textarea></div><div><label>或上传文件（txt/epub，可选）</label><input type="file" class="nch-file" accept=".txt,.epub" /></div></div>`); };
+App.removeNovelChapter = (id) => { const el = document.getElementById(`nch-${id}`); if (el) el.remove(); $$("#novelChaptersList .episode-row").forEach((row, i) => { const inp = row.querySelector(".nch-title"); if (inp && /^第 \d+ 话$/.test(inp.value)) inp.value = `第 ${i + 1} 话`; }); };
+
+function initUpload() {
+  const form = $("#uploadForm"); const section = $("#uploadSection");
+  section.onchange = () => { const v = section.value; $("#uploadAnimeFields").style.display = (v === "ANIME" || v === "DRAMA") ? "" : "none"; $("#uploadMangaFields").style.display = v === "MANGA" ? "" : "none"; $("#uploadGameFields").style.display = v === "GAME" ? "" : "none"; $("#uploadNovelFields").style.display = v === "NOVEL" ? "" : "none"; if (v === "ANIME" || v === "DRAMA") { $("#episodesList").innerHTML = ""; episodeCounter = 0; App.addEpisode(); } else if (v === "MANGA") { $("#mangaChaptersList").innerHTML = ""; mangaChapterCounter = 0; App.addMangaChapter(); } else if (v === "NOVEL") { $("#novelChaptersList").innerHTML = ""; novelChapterCounter = 0; App.addNovelChapter(); } };
+  $("#uploadCover").onchange = () => { const file = $("#uploadCover").files[0]; $("#coverPreview").innerHTML = file ? `<img src="${URL.createObjectURL(file)}" style="margin-top:8px;max-width:120px;border-radius:8px" />` : ""; };
+  App.addEpisode();
+
+  form.onsubmit = async (e) => {
+    e.preventDefault(); const u = getCurrentUser(); if (!u) { location.hash = "#/login"; return; }
+    const errEl = $("#uploadError"); errEl.textContent = "";
+    const fd = new FormData(form); const sec = fd.get("section");
+    const title = (fd.get("title") || "").toString().trim(); const description = (fd.get("description") || "").toString().trim();
+    const tags = (fd.get("tags") || "").toString().split(/[,，\s]+/).map(t => t.trim()).filter(Boolean).slice(0, 10);
+    const rating = fd.get("rating"); const agreed = $("#uploadAgree").checked;
+    if (!agreed) { errEl.textContent = "请先确认合法权利。"; return; }
+    if (!title) { errEl.textContent = "请填写标题。"; return; }
+    const coverFile = $("#uploadCover").files[0]; let coverUrl = "";
+    if (coverFile) { try { coverUrl = await fileToDataURL(coverFile); } catch (err) { errEl.textContent = "封面读取失败"; return; } }
+    else coverUrl = placeholder(title.slice(0, 12) || "Cover", 600, 800, "60a5fa", "818cf8");
+    try {
+      if (sec === "ANIME" || sec === "DRAMA") {
+        const rows = $$("#episodesList .episode-row"); const episodes = [];
+        for (let i = 0; i < rows.length; i++) { const row = rows[i]; const videoFile = row.querySelector(".ep-video").files[0]; let videoUrl = ""; if (videoFile) { try { videoUrl = await fileToDataURL(videoFile); } catch (err) { errEl.textContent = `第 ${i+1} 集视频读取失败`; return; } } else videoUrl = SAMPLE_VIDEO; episodes.push({ id: uid(), title: row.querySelector(".ep-title").value.trim() || `第 ${i+1} 话`, episodeNo: i + 1, videoUrl, duration: 600 }); }
+        const panLink = (fd.get("panLink") || "").toString().trim(); const panPwd = (fd.get("panPwd") || "").toString().trim();
+        if (episodes.length === 0 && !panLink) { errEl.textContent = "请至少上传一集或填写网盘链接。"; return; }
+        const target = sec === "ANIME" ? db.animes : db.dramas;
+        target.push({ id: uid(), title, description, coverUrl, tags, rating, status: "ONGOING", reviewStatus: "PENDING", reviewNote: null, views: 0, uploaderId: u.id, createdAt: now(), episodes, panLink, panPwd, panFiles: [], panResolved: false });
+        if (!saveDB()) { target.pop(); errEl.textContent = "保存失败：文件过大。"; return; }
+      } else if (sec === "MANGA") {
+        const rows = $$("#mangaChaptersList .episode-row"); if (rows.length === 0) { errEl.textContent = "请至少添加一话。"; return; }
+        const chapters = [];
+        for (let i = 0; i < rows.length; i++) { const row = rows[i]; const pageFiles = row.querySelector(".mch-pages").files; if (pageFiles.length === 0) { errEl.textContent = `第 ${i+1} 话未上传图片`; return; } const pageUrls = []; for (let j = 0; j < pageFiles.length; j++) { try { pageUrls.push(await fileToDataURL(pageFiles[j])); } catch (err) { errEl.textContent = "图片读取失败"; return; } } let epubUrl = null; if (row.querySelector(".mch-epub").files[0]) { try { epubUrl = await fileToDataURL(row.querySelector(".mch-epub").files[0]); } catch (err) { errEl.textContent = "EPUB 读取失败"; return; } } chapters.push({ id: uid(), title: row.querySelector(".mch-title").value.trim() || `第 ${i+1} 话`, chapterNo: i + 1, pages: pageUrls.map((url, k) => ({ id: uid(), imageUrl: url, pageNo: k + 1 })), epubUrl }); }
+        db.mangas.push({ id: uid(), title, description, coverUrl, tags, rating, status: "ONGOING", reviewStatus: "PENDING", reviewNote: null, views: 0, uploaderId: u.id, createdAt: now(), chapters });
+        if (!saveDB()) { db.mangas.pop(); errEl.textContent = "保存失败：文件过大。"; return; }
+      } else if (sec === "GAME") {
+        let trailerUrl = null; if ($("#uploadTrailer").files[0]) { try { trailerUrl = await fileToDataURL($("#uploadTrailer").files[0]); } catch (err) { errEl.textContent = "演示视频读取失败"; return; } }
+        let html5ZipUrl = null; if ($("#uploadZip").files[0]) { try { html5ZipUrl = await fileToDataURL($("#uploadZip").files[0]); } catch (err) { errEl.textContent = "ZIP 读取失败"; return; } }
+        const gameUrl = (fd.get("gameUrl") || "").toString().trim() || null;
+        if (!html5ZipUrl && !gameUrl) { errEl.textContent = "请提供游戏外链或 zip。"; return; }
+        db.games.push({ id: uid(), title, description, coverUrl, tags, rating, reviewStatus: "PENDING", reviewNote: null, views: 0, uploaderId: u.id, createdAt: now(), trailerUrl, html5ZipUrl, gameUrl, screenshots: [] });
+        if (!saveDB()) { db.games.pop(); errEl.textContent = "保存失败：文件过大。"; return; }
+      } else if (sec === "NOVEL") {
+        const rows = $$("#novelChaptersList .episode-row"); if (rows.length === 0) { errEl.textContent = "请至少添加一话。"; return; }
+        const chapters = [];
+        for (let i = 0; i < rows.length; i++) { const row = rows[i]; const content = row.querySelector(".nch-content").value.trim(); let fileUrl = null, fileName = null; if (row.querySelector(".nch-file").files[0]) { try { fileUrl = await fileToDataURL(row.querySelector(".nch-file").files[0]); fileName = row.querySelector(".nch-file").files[0].name; } catch (err) { errEl.textContent = "文件读取失败"; return; } } if (!content && !fileUrl) { errEl.textContent = `第 ${i+1} 话需输入内容或上传文件。`; return; } chapters.push({ id: uid(), title: row.querySelector(".nch-title").value.trim() || `第 ${i+1} 话`, chapterNo: i + 1, content, fileUrl, fileName }); }
+        db.novels.push({ id: uid(), title, description, coverUrl, tags, rating, reviewStatus: "PENDING", reviewNote: null, views: 0, uploaderId: u.id, createdAt: now(), chapters });
+        if (!saveDB()) { db.novels.pop(); errEl.textContent = "保存失败：文件过大。"; return; }
+      }
+      toast("提交成功，已进入待审核"); form.reset(); $("#coverPreview").innerHTML = ""; $("#episodesList").innerHTML = ""; $("#mangaChaptersList").innerHTML = ""; $("#novelChaptersList").innerHTML = ""; episodeCounter = mangaChapterCounter = novelChapterCounter = 0; section.onchange(); location.hash = "#/me";
+    } catch (err) { errEl.textContent = err instanceof Error ? err.message : "上传失败"; }
+  };
+}
+
+// ---------- 管理后台（审核、用户、举报、公告、论坛测试含主观题审核）----------
+let adminTab = "review", adminStatus = "PENDING";
+function renderAdmin() {
+  const u = getCurrentUser(); if (!u) { location.hash = "#/login"; return; } if (u.role !== "ADMIN") { $("#adminContent").innerHTML = `<div class="card">无权限访问</div>`; return; }
+  const tabsHTML = `<div class="tabs"><button class="${adminTab==='review'?'active':''}" onclick="App.setAdminTab('review')">内容审核</button><button class="${adminTab==='users'?'active':''}" onclick="App.setAdminTab('users')">用户管理</button><button class="${adminTab==='reports'?'active':''}" onclick="App.setAdminTab('reports')">举报处理</button><button class="${adminTab==='announcements'?'active':''}" onclick="App.setAdminTab('announcements')">公告管理</button><button class="${adminTab==='forumTest'?'active':''}" onclick="App.setAdminTab('forumTest')">论坛测试</button></div>`;
+  let body = "";
+  if (adminTab === "review") {
+    body = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><span class="muted">筛选状态：</span><select onchange="App.setAdminStatus(this.value)" style="height:36px;padding:0 12px;border:1px solid var(--line);border-radius:12px"><option value="PENDING" ${adminStatus==='PENDING'?'selected':''}>待审核</option><option value="APPROVED" ${adminStatus==='APPROVED'?'selected':''}>已通过</option><option value="REJECTED" ${adminStatus==='REJECTED'?'selected':''}>已驳回</option></select></div>${renderPendingBlock("番剧", "ANIME", db.animes.filter(a => a.reviewStatus === adminStatus))}${renderPendingBlock("影视剧", "DRAMA", db.dramas.filter(d => d.reviewStatus === adminStatus))}${renderPendingBlock("漫画", "MANGA", db.mangas.filter(m => m.reviewStatus === adminStatus))}${renderPendingBlock("游戏", "GAME", db.games.filter(g => g.reviewStatus === adminStatus))}${renderPendingBlock("轻小说", "NOVEL", db.novels.filter(n => n.reviewStatus === adminStatus))}`;
+  } else if (adminTab === "users") {
+    body = `<div class="card"><table style="width:100%;font-size:13px;border-collapse:collapse"><thead><tr style="text-align:left;color:var(--muted);font-size:12px"><th style="padding:8px">昵称</th><th style="padding:8px">邮箱</th><th style="padding:8px">角色</th></tr></thead><tbody>${db.users.map(u2 => `<tr style="border-top:1px solid #EFF6FF"><td style="padding:8px">${esc(u2.name)}</td><td style="padding:8px" class="muted small">${esc(u2.email)}</td><td style="padding:8px"><select value="${u2.role}" onchange="App.setUserRole('${u2.id}', this.value)" style="height:32px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:12px"><option value="USER" ${u2.role==='USER'?'selected':''}>普通用户</option><option value="ADMIN" ${u2.role==='ADMIN'?'selected':''}>管理员</option></select></td></tr>`).join("")}</tbody></table></div>`;
+  } else if (adminTab === "reports") {
+    const reports = db.reports.slice().reverse();
+    body = reports.length === 0 ? `<div class="card muted">暂无举报。</div>` : reports.map(r => `<div class="row-item"><span class="small muted">${esc(r.reason)}</span><span class="small muted">状态：${r.status}</span><div class="ml-auto" style="display:flex;gap:6px"><button class="btn btn-primary btn-sm" onclick="App.setReportStatus('${r.id}','RESOLVED')">已处理</button><button class="btn btn-outline btn-sm" onclick="App.setReportStatus('${r.id}','DISMISSED')">忽略</button></div></div>`).join("");
+  } else if (adminTab === "announcements") {
+    body = `<div class="card"><h2>站内公告管理</h2>${db.announcements.map(a => `<div class="row-item"><div style="flex:1"><div class="title">${esc(a.title)}</div><div class="muted small">${esc(a.body)}</div></div><div style="display:flex;gap:6px"><button class="btn btn-outline btn-sm" onclick="App.editAnnouncement('${a.id}')">编辑</button><button class="btn btn-danger btn-sm" onclick="App.deleteAnnouncement('${a.id}')">删除</button></div></div>`).join("")}<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><input id="annTitle" placeholder="标题" style="flex:1;min-width:160px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:12px" /><input id="annBody" placeholder="内容" style="flex:2;min-width:200px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:12px" /><button class="btn btn-primary btn-sm" onclick="App.addAnnouncement()">添加公告</button></div></div>`;
+  } else if (adminTab === "forumTest") {
+    const test = db.forumTests && db.forumTests[0];
+    const submissions = (db.forumTestSubmissions || []).filter(s => s.status === "PENDING").sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+    body = `<div class="card"><h2>论坛测试管理（管理员编辑）</h2>
+      ${test ? `<div style="margin-bottom:12px"><p style="font-weight:600">${esc(test.title)}</p>${test.questions.map((q, i) => `<div style="margin-bottom:8px;padding:8px;border:1px solid var(--line);border-radius:8px"><p style="font-size:13px;font-weight:600">${i+1}. [${q.type === "choice" ? "选择题" : q.type === "fill" ? "填空题" : "主观题"}] ${esc(q.q)}</p>${q.type === "choice" ? `<p class="small muted">选项：${q.options.map((o, j) => `${esc(o)}${j === q.answer ? " (✓)" : ""}`).join(" / ")}</p>` : q.type === "fill" ? `<p class="small muted">参考答案：${esc(q.answer)}</p>` : `<p class="small muted">主观题（需管理员审核）</p>`}<button class="btn btn-danger btn-sm" onclick="App.deleteTestQuestion(${i})">删除此题</button></div>`).join("")}</div>
+      <div style="border-top:1px dashed var(--line);padding-top:12px"><h3 style="font-size:14px">添加新题目</h3>
+        <div class="form-group"><select id="newTestType"><option value="choice">选择题</option><option value="fill">填空题</option><option value="subjective">主观题（管理员审核）</option></select></div>
+        <div class="form-group"><input id="newTestQ" placeholder="题目内容" /></div>
+        <div class="form-group" id="newTestChoiceFields"><input id="newTestOpts" placeholder="选项（用 / 分隔，如：允许/不允许）" /><input id="newTestAns" type="number" placeholder="正确答案索引（从 0 开始）" style="margin-top:8px" /></div>
+        <div class="form-group" id="newTestFillFields" style="display:none"><input id="newTestFillAns" placeholder="正确答案（填空题）" /></div>
+        <button class="btn btn-primary btn-sm" onclick="App.addTestQuestion()">添加题目</button>
+      </div>
+      <div style="border-top:1px dashed var(--line);margin-top:16px;padding-top:12px"><h3 style="font-size:14px">待审核主观题（${submissions.length}）</h3>
+        ${submissions.length === 0 ? `<p class="muted small">暂无待审核主观题。</p>` : submissions.map(s => { const user = getUser(s.userId); return `<div class="row-item" style="flex-direction:column;align-items:flex-start"><div><strong>${esc(user?.name || "未知")}</strong> <span class="small muted">${fmtDate(s.createdAt)}</span></div>${s.answers.filter(a => a.type === "subjective").map(a => { const q = test?.questions[a.index]; return `<div class="small" style="margin-top:4px">题目：${esc(q?.q || "")}<br>回答：${esc(a.value || "（空）")}</div>`; }).join("")}<div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-primary btn-sm" onclick="App.reviewTestSubmission('${s.id}','APPROVED')">通过</button><button class="btn btn-danger btn-sm" onclick="App.reviewTestSubmission('${s.id}','REJECTED')">拒绝</button></div></div>`; }).join("")}
+      </div>` : `<p class="muted">暂无测试题。</p>`}</div>`;
+    // 切换添加题目类型显示
+    setTimeout(() => { const sel = $("#newTestType"); if (sel) sel.onchange = () => { const t = sel.value; $("#newTestChoiceFields").style.display = t === "choice" ? "" : "none"; $("#newTestFillFields").style.display = t === "fill" ? "" : "none"; }; }, 0);
+  }
+  $("#adminContent").innerHTML = tabsHTML + body;
+}
+function renderPendingBlock(label, type, list) { if (list.length === 0) return `<div class="card" style="margin-bottom:12px"><h2>${label}（0）</h2><p class="muted">暂无内容。</p></div>`; const base = type === "ANIME" ? "anime" : type === "DRAMA" ? "drama" : type === "MANGA" ? "manga" : type === "NOVEL" ? "novel" : "game"; return `<div class="card" style="margin-bottom:12px"><h2>${label}（${list.length}）</h2>${list.map(it => { const link = `#/${base}/${it.id}`; const up = getUser(it.uploaderId); const panMark = it.panLink ? ` <span class="pan-pill">☁ 网盘</span>` : ""; return `<div class="row-item"><a class="title" href="${link}" style="color:#2563EB">${esc(it.title)}</a>${panMark}<span class="badge ${RATING_CLASSES[it.rating]}">${RATING_LABELS[it.rating]}</span><span class="badge ${STATUS_CLASSES[it.reviewStatus]}">${STATUS_LABELS[it.reviewStatus]}</span><span class="small muted">投稿人：${esc(up?.name || "未知")}</span><div class="ml-auto" style="display:flex;gap:6px"><button class="btn btn-primary btn-sm" onclick="App.doReview('${type}','${it.id}','APPROVE')">通过</button><button class="btn btn-danger btn-sm" onclick="App.doReview('${type}','${it.id}','REJECT')">驳回</button></div></div>`; }).join("")}</div>`; }
+
+App.setAdminTab = (t) => { adminTab = t; renderAdmin(); };
+App.setAdminStatus = (s) => { adminStatus = s; renderAdmin(); };
+App.doReview = (type, id, action) => { const note = action === "REJECT" ? (prompt("请输入驳回原因") || "") : null; const target = type === "ANIME" ? getAnime(id) : type === "DRAMA" ? getDrama(id) : type === "MANGA" ? getManga(id) : type === "GAME" ? getGame(id) : type === "NOVEL" ? getNovel(id) : null; if (!target) return; target.reviewStatus = action === "APPROVE" ? "APPROVED" : "REJECTED"; target.reviewNote = note; saveDB(); toast(action === "APPROVE" ? "已通过" : "已驳回"); renderAdmin(); };
+App.setUserRole = (userId, role) => { const u = getCurrentUser(); if (u && u.id === userId && role !== "ADMIN") { toast("不能降级自己"); renderAdmin(); return; } const target = getUser(userId); if (!target) return; target.role = role; saveDB(); toast("已更新角色"); renderAdmin(); };
+App.setReportStatus = (reportId, status) => { const r = db.reports.find(x => x.id === reportId); if (!r) return; r.status = status; saveDB(); toast("已更新举报状态"); renderAdmin(); };
+App.addAnnouncement = () => { const title = ($("#annTitle")?.value || "").trim(); const body = ($("#annBody")?.value || "").trim(); if (!title || !body) { toast("请填写标题和内容"); return; } db.announcements.push({ id: uid(), title, body, createdAt: now() }); saveDB(); toast("公告已添加"); renderAdmin(); };
+App.editAnnouncement = (id) => { const a = db.announcements.find(x => x.id === id); if (!a) return; const title = prompt("公告标题", a.title); if (title == null) return; const body = prompt("公告内容", a.body); if (body == null) return; a.title = title.trim() || a.title; a.body = body.trim() || a.body; saveDB(); toast("公告已更新"); renderAdmin(); };
+App.deleteAnnouncement = (id) => { if (!confirm("确定删除该公告？")) return; db.announcements = db.announcements.filter(x => x.id !== id); saveDB(); toast("公告已删除"); renderAdmin(); };
+App.addTestQuestion = () => {
+  const test = db.forumTests[0]; if (!test) return;
+  const type = $("#newTestType")?.value || "choice";
+  const q = ($("#newTestQ")?.value || "").trim();
+  if (!q) { toast("请填写题目"); return; }
+  if (type === "choice") {
+    const opts = ($("#newTestOpts")?.value || "").split("/").map(s => s.trim()).filter(Boolean);
+    const ans = parseInt($("#newTestAns")?.value || "-1");
+    if (opts.length < 2 || isNaN(ans) || ans < 0 || ans >= opts.length) { toast("请填写完整选项和正确答案索引"); return; }
+    test.questions.push({ type: "choice", q, options: opts, answer: ans });
+  } else if (type === "fill") {
+    const ans = ($("#newTestFillAns")?.value || "").trim();
+    if (!ans) { toast("请填写填空题答案"); return; }
+    test.questions.push({ type: "fill", q, answer: ans });
+  } else {
+    test.questions.push({ type: "subjective", q });
+  }
+  saveDB(); toast("题目已添加"); renderAdmin();
+};
+App.deleteTestQuestion = (idx) => { const test = db.forumTests[0]; if (!test) return; test.questions.splice(idx, 1); saveDB(); renderAdmin(); };
+App.reviewTestSubmission = (id, status) => {
+  const s = (db.forumTestSubmissions || []).find(x => x.id === id); if (!s) return;
+  s.status = status;
+  if (status === "APPROVED") {
+    db.userTestPassed = db.userTestPassed || {};
+    db.userTestPassed[s.userId] = true;
+    toast("已通过该用户测试");
+  } else {
+    toast("已拒绝该用户测试");
+  }
+  saveDB(); renderAdmin();
+};
+
+// ---------- 搜索 / 举报 / 收藏刷新 ----------
+App.doSearch = () => { const q = ($("#searchInput").value || "").trim(); if (!q) { $("#searchResults").innerHTML = `<p class="muted">请输入关键词。</p>`; return; } location.hash = `#/search?q=${encodeURIComponent(q)}`; };
+function renderSearch() { const parts = location.hash.split("?"); const qs = new URLSearchParams(parts[1] || ""); const q = (qs.get("q") || "").trim(); $("#searchInput").value = q; if (!q) { $("#searchResults").innerHTML = `<p class="muted">请输入关键词。</p>`; return; } const ql = q.toLowerCase(); const match = (x) => x.reviewStatus === "APPROVED" && ((x.title || "").toLowerCase().includes(ql) || (x.description || "").toLowerCase().includes(ql) || (x.tags || []).some(t => t.toLowerCase().includes(ql))); const animes = db.animes.filter(match).slice(0, 12), dramas = db.dramas.filter(match).slice(0, 12), mangas = db.mangas.filter(match).slice(0, 12), games = db.games.filter(match).slice(0, 12), novels = db.novels.filter(match).slice(0, 12); const section = (label, type, arr) => arr.length ? `<h2 style="margin-top:20px">${label}（${arr.length}）</h2><div class="grid grid-4">${arr.map(x => cardHTML(x, type)).join("")}</div>` : ""; $("#searchResults").innerHTML = section("番剧","anime",animes) + section("影视剧","drama",dramas) + section("漫画","manga",mangas) + section("游戏","game",games) + section("轻小说","novel",novels); }
+
+App.openReport = (type, id) => { const el = $("#reportDialog"); if (!el) return; el.innerHTML = `<div class="card" style="margin-top:16px"><h2>举报</h2><div class="form-group"><label>原因</label><select id="reportReason"><option>侵权 / 盗版</option><option>违规内容</option><option>露骨色情</option><option>其他</option></select></div><div class="form-group"><label>补充说明</label><textarea id="reportDetail"></textarea></div><div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="App.submitReportNow('${type}','${id}')">提交</button><button class="btn btn-outline btn-sm" onclick="document.getElementById('reportDialog').innerHTML=''">取消</button></div></div>`; };
+App.submitReportNow = (type, id) => { submitReport(type, id, $("#reportReason").value, $("#reportDetail").value.trim() || null); $("#reportDialog").innerHTML = ""; };
+App.toggleFavAndRefresh = (type, id) => { if (!toggleFavorite(type, id)) return; if (type === "ANIME") renderMediaDetail(id, "ANIME"); else if (type === "DRAMA") renderMediaDetail(id, "DRAMA"); else if (type === "MANGA") renderMangaDetail(id); else if (type === "GAME") renderGameDetail(id); else if (type === "NOVEL") renderNovelDetail(id); };
+
+// ---------- 路由 ----------
+function showPage(id) { $$(".page").forEach(p => p.classList.remove("active")); const el = document.getElementById(id); if (el) el.classList.add("active"); window.scrollTo({ top: 0, behavior: "instant" }); }
+function route() {
+  const hash = location.hash || "#/"; const [path, query] = hash.slice(1).split("?"); const parts = path.split("/").filter(Boolean);
+  if (parts.length === 0) { showPage("page-home"); renderHome(); return; }
+  if (parts[0] === "anime") { if (parts.length === 1) { showPage("page-anime"); renderListPage("anime"); return; } if (parts.length === 2) { showPage("page-anime-detail"); renderMediaDetail(parts[1], "ANIME"); return; } if (parts.length === 3 && parts[2] === "watch") { const qs = new URLSearchParams(query || ""); showPage("page-anime-watch"); renderMediaWatch(parts[1], parseInt(qs.get("ep") || "1") || 1, "ANIME"); return; } }
+  if (parts[0] === "drama") { if (parts.length === 1) { showPage("page-drama"); renderListPage("drama"); return; } if (parts.length === 2) { showPage("page-drama-detail"); renderMediaDetail(parts[1], "DRAMA"); return; } if (parts.length === 3 && parts[2] === "watch") { const qs = new URLSearchParams(query || ""); showPage("page-drama-watch"); renderMediaWatch(parts[1], parseInt(qs.get("ep") || "1") || 1, "DRAMA"); return; } }
+  if (parts[0] === "manga") { if (parts.length === 1) { showPage("page-manga"); renderListPage("manga"); return; } if (parts.length === 2) { showPage("page-manga-detail"); renderMangaDetail(parts[1]); return; } if (parts.length === 4 && parts[2] === "read") { showPage("page-manga-read"); renderMangaRead(parts[1], parts[3]); return; } }
+  if (parts[0] === "game") { if (parts.length === 1) { showPage("page-game"); renderListPage("game"); return; } if (parts.length === 2) { showPage("page-game-detail"); renderGameDetail(parts[1]); return; } if (parts.length === 3 && parts[2] === "play") { showPage("page-game-play"); renderGamePlay(parts[1]); return; } }
+  if (parts[0] === "novel") { if (parts.length === 1) { showPage("page-novel"); renderListPage("novel"); return; } if (parts.length === 2) { showPage("page-novel-detail"); renderNovelDetail(parts[1]); return; } if (parts.length === 3 && parts[2] === "read") { showPage("page-novel-read"); renderNovelRead(parts[1], null); return; } if (parts.length === 4 && parts[2] === "read") { showPage("page-novel-read"); renderNovelRead(parts[1], parts[3]); return; } }
+  if (parts[0] === "voice") { showPage("page-voice"); renderListPage("voice"); return; }
+  if (parts[0] === "forum") { showPage("page-forum"); renderForum(); return; }
+  if (parts[0] === "login") { showPage("page-login"); renderLogin(); return; }
+  if (parts[0] === "register") { showPage("page-register"); renderRegister(); return; }
+  if (parts[0] === "forgot") { showPage("page-forgot"); return; }
+  if (parts[0] === "me") { showPage("page-me"); renderMe(); return; }
+  if (parts[0] === "upload") { showPage("page-upload"); return; }
+  if (parts[0] === "admin") { showPage("page-admin"); renderAdmin(); return; }
+  if (parts[0] === "search") { showPage("page-search"); renderSearch(); return; }
+  if (parts[0] === "legal-copyright") { showPage("page-legal-copyright"); return; }
+  if (parts[0] === "legal-rating") { showPage("page-legal-rating"); return; }
+  if (parts[0] === "report") { showPage("page-report"); return; }
+  showPage("page-home"); renderHome();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  $("#year").textContent = new Date().getFullYear();
+  loadDB(); renderNav(); initUpload();
+  window.addEventListener("hashchange", route);
+  route();
+});
+</script>
+</body>
+</html>
